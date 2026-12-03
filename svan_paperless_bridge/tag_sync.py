@@ -7,6 +7,8 @@ import requests
 from svan_paperless_bridge.utils.sync_log import log_sync_event
 
 DEFAULT_PAGE_SIZE = 100
+# Paperless NGX's matching_algorithm "None".
+MATCH_NONE = 0
 
 
 def fetch_paperless_tags(settings, name=None):
@@ -63,9 +65,10 @@ def create_missing_tag(name, settings):
 	Checks case-insensitively beforehand via fetch_paperless_tags() whether a tag of
 	that name already exists (analogous to
 	correspondent_sync.create_missing_correspondent()) - so no duplicate tag is
-	created. Otherwise it is created via POST /tags/ ("name" is the only mandatory
-	field according to TagSerializer/the model; "color", "matching_algorithm",
-	"is_insensitive" and "is_inbox_tag" have model defaults).
+	created. Otherwise it is created via POST /tags/ with matching "None": Paperless
+	NGX's default "Auto" lets its classifier put the tag on new documents by itself,
+	which would then reach the business document through the tag union
+	(business_tags.py). Existing tags keep their matching.
 
 	Returns the (found or newly created) Paperless NGX tag ID. Raises on a
 	connection, HTTP or JSON error - the caller is responsible for logging and the
@@ -80,7 +83,11 @@ def create_missing_tag(name, settings):
 	url = settings.api_url.rstrip("/") + "/tags/"
 
 	response = requests.post(
-		url, headers=headers, data={"name": name}, timeout=settings.api_call_timeout or 30, verify=True
+		url,
+		headers=headers,
+		data={"name": name, "matching_algorithm": MATCH_NONE},
+		timeout=settings.api_call_timeout or 30,
+		verify=True,
 	)
 	response.raise_for_status()
 	return response.json()["id"]
@@ -112,7 +119,7 @@ def ensure_paperless_tag_mapping(file_name, frappe_tag, settings, _retry=False):
 	"""Create a tag in Paperless NGX automatically for a Frappe tag without an
 	existing mapping row (if needed) and store the mapping.
 
-	Called from get_paperless_tag_ids_for_document() when no "SVAN Paperless Tag
+	Called from business_tags.business_tag_ids() when no "SVAN Paperless Tag
 	Mapping" row with a paperless_tag_id exists for the Frappe tag yet. A failure
 	(network/API error) is logged and falls back to None like a missing mapping -
 	automatic creation must never prevent a file upload.
@@ -208,9 +215,10 @@ def repair_stale_tag_id(file_name, invalid_paperless_tag_id, settings):
 	"""Repair the mapping row of a tag deleted directly in Paperless NGX.
 
 	Called from paperless_sync.query_uuid() when Paperless NGX rejects the upload
-	with "Invalid pk ... - object does not exist" for the "tags" field - the cached
+	with "Invalid pk ... - object does not exist" for the "tags" field, and from
+	business_tags.Reconciliation when bulk_edit rejects a tag to add - the cached
 	paperless_tag_id of a mapping row no longer exists then, without
-	get_paperless_tag_ids_for_document() having been able to detect that beforehand
+	business_tags.business_tag_ids() having been able to detect that beforehand
 	(the row does have a value set, it is merely stale).
 
 	Resolves the affected Frappe tag again through ensure_paperless_tag_mapping()
@@ -219,8 +227,8 @@ def repair_stale_tag_id(file_name, invalid_paperless_tag_id, settings):
 	together with the frappe_tag lookup in ensure_paperless_tag_mapping(), ensures
 	no duplicate is created.
 
-	Returns True if a row was found and repaired (the caller should then retry the
-	upload with freshly resolved tag IDs), otherwise False.
+	Returns True if a row was found and repaired (the caller should then retry
+	with freshly resolved tag IDs), otherwise False.
 	"""
 	mapping_name = frappe.db.get_value(
 		"SVAN Paperless Tag Mapping", {"paperless_tag_id": invalid_paperless_tag_id}
@@ -370,7 +378,7 @@ def ensure_frappe_tag_for_paperless_id(file_name, paperless_tag_id, settings, _r
 	its frappe_tag is only returned when "bidirectional" is enabled there (default
 	1) - otherwise None, meaning syncing back is deliberately disabled for EXACTLY
 	this tag (syncing ERPNext -> Paperless NGX is unaffected, see
-	get_paperless_tag_ids_for_document()). For an already mapped, bidirectional row
+	business_tags.py). For an already mapped, bidirectional row
 	it is additionally checked via fetch_paperless_tag_name() whether the Paperless
 	NGX tag was renamed in the meantime (the webhook call itself carries only IDs,
 	see the module docstring of webhook_sync.py) - if so, the Frappe tag is brought
@@ -509,49 +517,3 @@ def ensure_frappe_tag_for_paperless_id(file_name, paperless_tag_id, settings, _r
 	# user may have disabled it deliberately earlier, and merely recreating a tag of
 	# the same name in Paperless NGX must not silently undo that.
 	return tag_name if (not relinked or mapping_doc.bidirectional) else None
-
-
-def get_paperless_tag_ids_for_document(file_name, attached_to_doctype, attached_to_name, settings):
-	"""Resolve the Frappe tags of the business document a file is attached to into
-	Paperless NGX tag IDs - called from
-	paperless_sync._resolve_upload_metadata() (with the File document's
-	attached_to_doctype/-name).
-
-	Deliberately does not read the tags through the convenience method
-	Document.get_tags() (which has an off-by-one bug) but directly from "Tag Link".
-	For tags without an existing mapping row, ensure_paperless_tag_mapping() checks
-	whether a tag of the same name exists in Paperless NGX and creates it there
-	automatically if not - a failure is only logged and skipped, as a missing tag
-	mapping must never prevent a file upload.
-
-	Returns a (possibly empty) list of Paperless NGX tag IDs.
-	"""
-	if not attached_to_doctype or not attached_to_name:
-		return []
-
-	frappe_tags = frappe.get_all(
-		"Tag Link",
-		filters={"document_type": attached_to_doctype, "document_name": attached_to_name},
-		pluck="tag",
-	)
-	if not frappe_tags:
-		return []
-
-	mapping_rows = frappe.get_all(
-		"SVAN Paperless Tag Mapping",
-		filters={"frappe_tag": ["in", frappe_tags]},
-		fields=["frappe_tag", "paperless_tag_id"],
-	)
-	paperless_tag_id_by_frappe_tag = {
-		row.frappe_tag: row.paperless_tag_id for row in mapping_rows if row.paperless_tag_id
-	}
-
-	paperless_tag_ids = []
-	for tag in frappe_tags:
-		paperless_tag_id = paperless_tag_id_by_frappe_tag.get(tag)
-		if not paperless_tag_id:
-			paperless_tag_id = ensure_paperless_tag_mapping(file_name, tag, settings)
-		if paperless_tag_id:
-			paperless_tag_ids.append(paperless_tag_id)
-
-	return paperless_tag_ids

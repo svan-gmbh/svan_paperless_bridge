@@ -198,7 +198,7 @@ def get_paperless_custom_field_values_for_document(
 	document once and reads the configured field values from it. Empty/None values
 	are skipped and only logged as a warning - a missing or empty field must never
 	prevent a file upload, analogous to
-	tag_sync.get_paperless_tag_ids_for_document().
+	business_tags.business_tag_ids().
 
 	If a relevant mapping row has no paperless_custom_field_id yet (the user
 	created it manually with the desired name/type, but it does not exist in

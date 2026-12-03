@@ -79,6 +79,9 @@ class LivePaperless:
 		fields = "id,title,versions,tags,correspondent,document_type,custom_fields,original_file_name"
 		return {document["id"]: document for document in self._all("/documents/", fields=fields)}
 
+	def trashed_ids(self):
+		return {str(document["id"]) for document in self._all("/trash/")}
+
 	def restore(self, document_id):
 		"""Restore a document or a version from the trash."""
 		self._request(

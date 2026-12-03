@@ -3,6 +3,7 @@
 
 import os
 import unittest
+from pathlib import Path
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -12,6 +13,16 @@ from svan_paperless_bridge.custom_fields import get_custom_fields
 APP = "svan_paperless_bridge"
 PARENT_APP = "svan_base"
 TOOLTIP = os.path.join("public", "js", "svan_marker_tooltip.js")
+LOGO = "svan-logo-icon.svg"
+# The only places allowed to name the logo file: navigation and the marker itself.
+LOGO_REFERENCES = {
+	"hooks.py",
+	"navigation.py",
+	os.path.join("public", "css", "svan_paperless_marker.bundle.css"),
+}
+SOURCE_SUFFIXES = (".py", ".js", ".css", ".scss", ".html", ".json", ".vue")
+# Tests name the logo to check it; they render nothing.
+SKIPPED_DIRS = {"dist", "node_modules", "__pycache__", "tests"}
 
 
 def marker_rules(app, file_name):
@@ -19,6 +30,19 @@ def marker_rules(app, file_name):
 	with open(os.path.join(frappe.get_app_path(app), "public", "css", file_name)) as f:
 		css = f.read()
 	return css[css.index("}", css.index(":root")) + 1 :].strip()
+
+
+def files_naming_logo():
+	"""Source files of the app (relative paths) that contain the logo's file name."""
+	root = frappe.get_app_path(APP)
+	found = set()
+	for folder, subfolders, files in os.walk(root):
+		subfolders[:] = [name for name in subfolders if name not in SKIPPED_DIRS]
+		for name in files:
+			path = os.path.join(folder, name)
+			if name.endswith(SOURCE_SUFFIXES) and LOGO in Path(path).read_text(encoding="utf-8"):
+				found.add(os.path.relpath(path, root))
+	return found
 
 
 class TestSvanMarker(IntegrationTestCase):
@@ -39,6 +63,10 @@ class TestSvanMarker(IntegrationTestCase):
 			self.skipTest("svan_base ships no tooltip copy on this bench")
 		with open(os.path.join(frappe.get_app_path(APP), TOOLTIP)) as own, open(parent_copy) as parent:
 			self.assertEqual(own.read(), parent.read())
+
+	def test_logo_only_through_marker(self):
+		"""A logo added by hand misses the tooltip: own elements carry data-svan-app instead."""
+		self.assertEqual(files_naming_logo() - LOGO_REFERENCES, set())
 
 	def test_custom_fields_name_this_app(self):
 		"""The tooltip finds the app through the custom field's module."""

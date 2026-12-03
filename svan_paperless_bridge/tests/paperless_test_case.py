@@ -1,6 +1,7 @@
 # Copyright (c) 2026, SVAN GmbH
 # License: gpl-3.0
 
+import socket
 import time
 import unittest
 from contextlib import contextmanager
@@ -11,8 +12,14 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from pypdf import PdfWriter
 
+from svan_paperless_bridge import business_tags
 from svan_paperless_bridge.change_watch import invalidate_watched_doctype_map_cache
-from svan_paperless_bridge.paperless_sync import poll_syncing_files, sync_pending_files
+from svan_paperless_bridge.paperless_sync import (
+	attempt_immediate_sync,
+	poll_syncing_files,
+	sync_pending_files,
+)
+from svan_paperless_bridge.tag_transfer import fetch_inbox_tag_ids
 from svan_paperless_bridge.tests.live_paperless import NAME_PREFIX, LivePaperless
 from svan_paperless_bridge.webhook_sync import receive_update
 
@@ -51,6 +58,12 @@ class PaperlessTestCase(IntegrationTestCase):
 		self.addCleanup(self.paperless.cleanup)
 		# Cleanups run in reverse: the commit stays disabled while the changes are discarded.
 		self._start(patch.object(frappe.local.db, "commit"))
+		# The upload job is queued after the commit, which the tests never make.
+		self._start(
+			patch(
+				"svan_paperless_bridge.file_events.queue_immediate_sync", side_effect=attempt_immediate_sync
+			)
+		)
 		self.addCleanup(self._discard_changes)
 		self.settings = self.configure_settings()
 
@@ -112,7 +125,7 @@ class PaperlessTestCase(IntegrationTestCase):
 		)
 
 	def attach_file(self, invoice, file_name="scan.pdf", content=None, is_private=1):
-		"""Insert a File; its after_insert hook already makes the first upload attempt."""
+		"""Insert a File; the upload job its after_insert hook queues runs right away."""
 		return frappe.get_doc(
 			{
 				"doctype": "File",
@@ -148,6 +161,18 @@ class PaperlessTestCase(IntegrationTestCase):
 		with patch("frappe.get_request_header", return_value=WEBHOOK_SECRET):
 			receive_update(document_id=document_id)
 
+	def run_after_commit_reconciliations(self):
+		"""What the background job does once the transaction is committed; the tests never commit."""
+		for doctype, name in frappe.flags.pop(business_tags.AFTER_COMMIT_FLAG, None) or ():
+			business_tags.reconcile(doctype, name, self.settings)
+
+	def document_tags(self, document_id, inbox=False):
+		"""Tag IDs of the document, without inbox tags unless asked: Paperless NGX puts the
+		instance's inbox tags on every new document, and they never take part.
+		"""
+		tags = set(self.paperless.document(document_id)["tags"])
+		return tags if inbox else tags - fetch_inbox_tag_ids(self.settings)
+
 	def document_of(self, file_doc):
 		file_doc.reload()
 		return self.paperless.document(file_doc.svan_paperless_document_id)
@@ -162,6 +187,32 @@ class PaperlessTestCase(IntegrationTestCase):
 			yield
 		finally:
 			frappe.db.set_single_value(SETTINGS, "api_url", self.api_url)
+
+	@contextmanager
+	def paperless_hanging(self):
+		"""Takes connections but never answers, like a paused container."""
+		timeout = frappe.db.get_single_value(SETTINGS, "api_call_timeout")
+		with socket.create_server(("127.0.0.1", 0)) as server:
+			url = f"http://127.0.0.1:{server.getsockname()[1]}/api/"
+			frappe.db.set_single_value(SETTINGS, {"api_url": url, "api_call_timeout": 1})
+			try:
+				yield
+			finally:
+				frappe.db.set_single_value(SETTINGS, {"api_url": self.api_url, "api_call_timeout": timeout})
+
+	def conflicts(self, target, times):
+		"""target raises a deadlock the first `times` calls, then does its work. Returns the calls."""
+		real = getattr(*target)
+		calls = []
+
+		def side_effect(*args, **kwargs):
+			calls.append(args)
+			if len(calls) <= times:
+				raise frappe.QueryDeadlockError("Deadlock found when trying to get lock")
+			return real(*args, **kwargs)
+
+		self._start(patch.object(*target, side_effect=side_effect))
+		return calls
 
 	def _start(self, patcher):
 		patcher.start()

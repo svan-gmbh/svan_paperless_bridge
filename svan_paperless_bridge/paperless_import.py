@@ -13,9 +13,10 @@ holds) and from import_from_paperless() once a day or by button, which only look
 documents changed since its last run. They are queued in "SVAN Paperless Import", an
 internal work table.
 
-An imported file is an ordinary synced file afterwards: the Paperless tags are
-added to the business document (except the import tags), then Frappe wins and its
-metadata is pushed to the document. Changed documents that already have files are
+An imported file is an ordinary synced file afterwards: the import tag is removed
+from the document, Frappe wins for correspondent and custom fields, and the tag
+reconciliation (business_tags.py) brings the document's tags to the business
+document. Changed documents that already have files are
 handed to document_relink.py, which moves or detaches them.
 """
 
@@ -25,6 +26,7 @@ import frappe
 import requests
 
 from svan_paperless_bridge.archive import is_archived
+from svan_paperless_bridge.business_tags import BASELINE_FIELD, baseline_value, reconcile_after_commit
 from svan_paperless_bridge.document_relink import DETACHED, MOVED, relink_document
 from svan_paperless_bridge.import_rules import ImportRules, find_business_documents
 from svan_paperless_bridge.name_sync import file_name_from, remember_imported_names
@@ -33,7 +35,7 @@ from svan_paperless_bridge.svan_paperless_ngx_bridge.doctype.svan_paperless_sett
 	DEFAULT_MAX_IMPORT_ATTEMPTS,
 	validate_settings,
 )
-from svan_paperless_bridge.tag_sync import ensure_frappe_tag_for_paperless_id
+from svan_paperless_bridge.tag_transfer import TransferError, modify_tags
 from svan_paperless_bridge.utils.sync_log import log_sync_event
 
 IMPORT_DOCTYPE = "SVAN Paperless Import"
@@ -325,13 +327,33 @@ def _import_file(document, doctype, name, rules, settings):
 	"""
 	file_doc = create_version_file(document, _newest_version_id(document), doctype, name, settings)
 
-	tag_ids = [tag_id for tag_id in document.get("tags") or [] if tag_id not in rules.import_tag_ids]
-	_add_tags(doctype, name, tag_ids, settings, file_doc.name)
-	# Frappe wins: the push replaces tags (dropping the import tag), correspondent and custom fields.
-	# Right away, as a pending update would keep the file from following a change in Paperless NGX.
+	_remove_import_tag(document, rules, settings, file_doc.name)
+	# Frappe wins: the push replaces correspondent and custom fields. Right away, as a pending
+	# update would keep the file from following a change in Paperless NGX.
 	if push_metadata_update(file_doc.name, settings) != OUTCOME_OK:
 		frappe.db.set_value("File", file_doc.name, "svan_paperless_needs_update", 1, update_modified=False)
+	# The document keeps its tags and brings them to the business document. After the commit:
+	# the reconciliation commits, which would release the lock on the queue row.
+	reconcile_after_commit(doctype, name)
 	return file_doc.name
+
+
+def _remove_import_tag(document, rules, settings, file_name):
+	import_tag_ids = rules.import_tag_ids & set(document.get("tags") or [])
+	if not import_tag_ids:
+		return
+	try:
+		if modify_tags([document["id"]], (), import_tag_ids, settings):
+			raise TransferError("Rejected by Paperless NGX")
+	except Exception:
+		log_sync_event(
+			file_name,
+			settings,
+			"Warn",
+			"paperless_import.process_import",
+			title="Import tag could not be removed from the document",
+			details=f"Paperless NGX document ID: {document['id']}\n\n{frappe.get_traceback()}",
+		)
 
 
 def create_version_file(document, version_id, doctype, name, settings):
@@ -354,6 +376,7 @@ def create_version_file(document, version_id, doctype, name, settings):
 			"svan_paperless_version_id": version_id,
 			"svan_paperless_sync_status": "syncing",
 			"svan_paperless_config_version_checked": settings.sync_config_version or 0,
+			BASELINE_FIELD: baseline_value(doctype, name),
 		}
 	).insert(ignore_permissions=True)
 	if file_doc.file_name != file_name:
@@ -397,19 +420,6 @@ def _version_file_name(document, version_id, settings):
 		None,
 	)
 	return file_name_from(label, uploaded_name) if label else uploaded_name
-
-
-def _add_tags(doctype, name, paperless_tag_ids, settings, file_name):
-	"""Add the Paperless tags to the business document; nothing is removed."""
-	tags = [ensure_frappe_tag_for_paperless_id(file_name, tag_id, settings) for tag_id in paperless_tag_ids]
-	business_doc = frappe.get_doc(doctype, name)
-	# Not Document.get_tags(): it drops a tag (see tag_sync.get_paperless_tag_ids_for_document()).
-	existing = set(
-		frappe.get_all("Tag Link", filters={"document_type": doctype, "document_name": name}, pluck="tag")
-	)
-	for tag in tags:
-		if tag and tag not in existing:
-			business_doc.add_tag(tag)
 
 
 def _fetch_document(document_id, settings):

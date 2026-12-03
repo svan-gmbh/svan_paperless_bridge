@@ -10,6 +10,7 @@
 		'.frappe-control[data-fieldname^="svan_"] .label-area',
 		'.grid-heading-row .grid-static-col[data-fieldname^="svan_"] .static-area',
 		'.list-row-head .list-row-col[data-fieldname^="svan_"] > span',
+		"[data-svan-app]",
 	].join(",");
 
 	// Set on hover: forms, grids and lists render their labels at different times.
@@ -23,11 +24,15 @@
 	});
 
 	function origin_app_title(label) {
+		const app = label.dataset.svanApp || field_app(label);
+		return frappe.boot.app_data.find((data) => data.app_name === app)?.app_title || "SVAN";
+	}
+
+	function field_app(label) {
 		const df = get_docfield(label, label.closest("[data-fieldname]").dataset.fieldname);
 		// A standard field belongs to its DocType's module, a custom field to the module it is set to
 		const module = df?.is_custom_field ? df.module : df && frappe.get_meta(df.parent)?.module;
-		const app = module && frappe.boot.module_app[frappe.scrub(module)];
-		return frappe.boot.app_data.find((data) => data.app_name === app)?.app_title || "SVAN";
+		return module && frappe.boot.module_app[frappe.scrub(module)];
 	}
 
 	function get_docfield(label, fieldname) {

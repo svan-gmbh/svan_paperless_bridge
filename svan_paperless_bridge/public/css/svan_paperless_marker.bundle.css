@@ -1,8 +1,10 @@
-/* SVAN logo on the label of all elements with the svan_ field name prefix (cross-app).
+/* SVAN logo on the label of all elements with the svan_ field name prefix (cross-app), and on
+   own elements without a field name (e.g. a sidebar section) that carry data-svan-app="<app>".
    Every SVAN app ships this marker, so it does not depend on svan_base. All copies keep the
    same selectors and pseudo-elements: they then style one and the same pseudo-element, and an
    element is marked once however many SVAN apps are installed. Only the logo URL differs;
-   tests/test_svan_marker.py compares the rules with svan_base's copy. */
+   tests/test_svan_marker.py compares the rules with svan_base's copy.
+   Never add the logo to an element by hand: it would miss the tooltip (svan_marker_tooltip.js). */
 
 :root {
 	--svan-logo: url("/assets/svan_paperless_bridge/images/svan-logo-icon.svg");
@@ -15,7 +17,9 @@
 .frappe-control[data-fieldname^="svan_"] .label-area::after,
 /* Prefix: headers that Frappe truncates with "…" */
 .grid-heading-row .grid-static-col[data-fieldname^="svan_"] .static-area::before,
-.list-row-head .list-row-col[data-fieldname^="svan_"] > span::before {
+.list-row-head .list-row-col[data-fieldname^="svan_"] > span::before,
+/* Prefix: own elements without a field name */
+[data-svan-app]::before {
 	content: "";
 	display: inline-block;
 	flex-shrink: 0;
@@ -32,8 +36,17 @@
 }
 
 .grid-heading-row .grid-static-col[data-fieldname^="svan_"] .static-area::before,
-.list-row-head .list-row-col[data-fieldname^="svan_"] > span::before {
+.list-row-head .list-row-col[data-fieldname^="svan_"] > span::before,
+[data-svan-app]::before {
 	margin-right: 0.3em;
+}
+
+/* Sidebar label: logo as large as Frappe's icons there (icon-sm), the label's flex gap spaces
+   the text */
+.form-sidebar-label[data-svan-app]::before {
+	width: 16px;
+	height: 16px;
+	margin-right: 0;
 }
 
 /* Required field: Frappe's asterisk and the logo share ::after ("Label Logo *") */

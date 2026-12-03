@@ -1,11 +1,10 @@
 # Copyright (c) 2026, SVAN GmbH
 # License: gpl-3.0
 
-from urllib.parse import parse_qs, urlparse
-
 import frappe
 import requests
 
+from svan_paperless_bridge.preview import file_name_in_preview_url
 from svan_paperless_bridge.utils.maintenance import restore_physical_file_from_paperless
 
 RETRY = "retry"
@@ -31,7 +30,7 @@ def prepare_amend_copy_for_upload(file_doc, settings, log):
 	Otherwise None: the copy was reset, or marked "broken" because the original has
 	no synced document (any more) - a retry cannot change that.
 	"""
-	original_name = parse_qs(urlparse(file_doc.file_url).query).get("file_name", [None])[0]
+	original_name = file_name_in_preview_url(file_doc.file_url)
 	original = (
 		frappe.db.get_value(
 			"File",

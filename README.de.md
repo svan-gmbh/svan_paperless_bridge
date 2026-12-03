@@ -9,8 +9,9 @@ Du legst fest, welche DocTypes teilnehmen, und zwar beliebige: Ausgangsrechnunge
 ## Das leistet die App
 
 - **Automatische Ablage:** Anhänge der gewählten DocTypes und Dateitypen werden mit den Metadaten ihres Datensatzes zu Paperless NGX hochgeladen. Fehlende Schlagworte, Korrespondenten, Dokumenttypen und Zusatzfelder legt die App in Paperless NGX an.
-- **Metadaten in beide Richtungen:** Änderungen an Schlagworten, Partei und zugeordneten Feldern gehen an Paperless NGX. Änderungen in Paperless NGX werden in ERPNext übernommen, wenn die Zuordnung als *Bidirektional* markiert ist. Dokumenttyp und Import-Referenz werden nie in den Datensatz zurückgeschrieben; ändert man sie in Paperless NGX, wandert stattdessen die Datei (siehe Import).
-- **Weniger Speicherplatz:** Nach dem Upload kann der Dateiinhalt von der Site entfernt werden. Beim Öffnen holt ERPNext ihn dann aus Paperless NGX, auf Wunsch mit Prüfung der Paperless-NGX-Berechtigungen des Benutzers.
+- **Metadaten in beide Richtungen:** Änderungen an Schlagworten, Partei und zugeordneten Feldern gehen an Paperless NGX. Änderungen in Paperless NGX werden in ERPNext übernommen, wenn die Zuordnung als *Bidirektional* markiert ist. Dokumenttyp und Import-Referenz werden nie in den Datensatz zurückgeschrieben; ändert man sie in Paperless NGX, wandert stattdessen die Datei (siehe Import). Partei und Zusatzfeld-Werte, die über den Webhook übernommen werden, werden im Namen des Benutzers *Paperless NGX* gespeichert, so zeigt der Verlauf des Datensatzes, woher sie kommen. Schlagworte und Dateinamen aus Paperless NGX sowie Änderungen aus den Fünf-Minuten-Läufen (z. B. ein umbenannter Korrespondent) erscheinen als *Administrator*.
+- **Schlagworte eines Datensatzes = Schlagworte aller seiner Dokumente:** Ein Schlagwort, das du am Datensatz in ERPNext hinzufügst oder entfernst, geht an alle Dokumente des Datensatzes. Ein Schlagwort, das du an einem Dokument in Paperless NGX hinzufügst oder entfernst, ändert nur den Datensatz, nie die anderen Dokumente. Dokumente können also unterschiedliche Schlagworte tragen. Verlässt ein Dokument den Datensatz (gelöscht, archiviert, abgehängt oder zu einem anderen Datensatz verschoben), verschwinden seine Schlagworte vom Datensatz, sofern kein anderes Dokument sie trägt. Verlässt ihn das letzte Dokument, behält der Datensatz seine Schlagworte. Ein neues Dokument behält die Schlagworte, die Paperless NGX ihm gibt, und bekommt nur die Schlagworte des Datensatzes, die noch kein Dokument trägt. Ist bei einer Schlagwort-Zuordnung *Bidirektional* aus, gilt an jedem Dokument der Stand aus ERPNext. Posteingangs-Schlagworte von Paperless NGX und das Import-Schlagwort nehmen nie teil. Schlagworte, die die App in Paperless NGX anlegt, bekommen die Zuordnung *Keine*, damit Paperless NGX sie nicht von selbst an neue Dokumente vergibt; bestehende Schlagworte behalten ihre Zuordnung. Die ersten Läufe nach dem Update auf dieses Verhalten prüfen die Schlagworte jedes Datensatzes einmal; bei sehr vielen Datensätzen verteilt sich das auf mehrere Läufe.
+- **Weniger Speicherplatz:** Nach dem Upload kann der Dateiinhalt von der Site entfernt werden. Beim Öffnen holt ERPNext ihn dann aus Paperless NGX, auf Wunsch mit Prüfung der Paperless-NGX-Berechtigungen des Benutzers. Das Herunterladen mehrerer Dateien als ZIP und E-Mail-Anhänge holen ihn ebenso; beim Anhängen an eine E-Mail wird die Berechtigung des Absenders genauso geprüft.
 - **Ein Dokument je Datei:** Gleiche Dateien werden in Paperless NGX nicht zusammengelegt. Das Datei-Formular zeigt Dateien mit gleichem Inhalt in seinem Seitenbereich *Dubletten*.
 - **Versionen:** Eine Datei, die erneut unter demselben Namen an denselben Datensatz angehängt wird, wird eine neue Version des vorhandenen Paperless-NGX-Dokuments. Frappe kann dabei sechs Zeichen an den Namen hängen, z. B. `rechnungd3f6ee.pdf`. Eine in Paperless NGX hinzugefügte Version wird ebenfalls an den Datensatz angehängt.
 - **Dateinamen:** Der Name der Originaldatei ist der Dokumenttitel in Paperless NGX, jeder Dateiname die Bezeichnung seiner Version. Wer eine Seite umbenennt, benennt die andere mit um. Ein Titel ohne Dateiendung behält die Endung der Datei.
@@ -19,7 +20,7 @@ Du legst fest, welche DocTypes teilnehmen, und zwar beliebige: Ausgangsrechnunge
 - **Löschungen in Paperless NGX:** Ein in Paperless NGX gelöschtes Dokument (auch das Verschieben in den Papierkorb) entfernt seine Dateien in ERPNext, eine gelöschte Version ihre Datei.
 - **Die Whitelist entscheidet:** Nur Dateien von DocTypes auf der Whitelist werden abgeglichen, in beide Richtungen. Wird ein DocType von der Whitelist genommen, bleiben seine Dateien auf beiden Seiten unverändert. Kommt er wieder dazu, gehen ihre Metadaten erneut an Paperless NGX.
 
-Gut zu wissen: Frappes Anhangliste zeigt Anhänge gleichen Namens nur einmal (den neuesten), und ihr Löschknopf dort löscht alle davon.
+Gut zu wissen: Frappes Anhangliste zeigt Anhänge gleichen Namens nur einmal (den neuesten), und ihr Löschknopf dort löscht alle davon. Bei Datensätzen, die mit Paperless NGX abgeglichen werden, löscht der Server sie nacheinander, das Original zuletzt, und zwar vollständig, auch wenn du das Fenster schließt. Muss Paperless NGX das Original behalten, weil andere Dateien noch Versionen davon halten, wirst du vorher gefragt, mit den Orten dieser Dateien, und bis zu deiner Antwort wird nichts gelöscht. Solange Paperless NGX nicht erreichbar ist, wird nichts gelöscht. Das gilt auch für *Aktionen > Löschen* in der Dateiliste. Eine Datei, die sich nicht löschen lässt, wird übersprungen und mit Grund genannt, zum Beispiel weil ihr Upload noch läuft; die übrigen werden gelöscht. Gewartet wird nur auf Änderungen aus Paperless NGX, die gerade verarbeitet werden (Webhook, Schlagwort-Abgleich). Mehr als 10 Dateien werden im Hintergrund gelöscht.
 
 ## Voraussetzungen
 
@@ -38,7 +39,7 @@ bench get-app $URL_DIESES_REPOS --branch version-16
 bench --site $SITE install-app svan_paperless_bridge
 ```
 
-Die Installation legt Zusatzfelder an Datei (File) und Benutzer (User) an und füllt die Dateityp-Whitelist.
+Die Installation legt Zusatzfelder an Datei (File) und Benutzer (User) an, füllt die Dateityp-Whitelist und legt den Benutzer *Paperless NGX* an (deaktiviert, kann sich nicht anmelden), in dessen Namen Partei und Zusatzfeld-Werte gespeichert werden, die über den Webhook aus Paperless NGX übernommen werden. Schlagworte und Dateinamen aus Paperless NGX sowie Änderungen aus den Fünf-Minuten-Läufen erscheinen als *Administrator*.
 
 ## Einrichtung
 
@@ -56,7 +57,7 @@ Die Installation legt Zusatzfelder an Datei (File) und Benutzer (User) an und f�
    - ob Löschen stattdessen archiviert (Standard: an),
    - ob die Vorschau die Dokumentberechtigungen von Paperless NGX prüft (Standard: an). Dafür hinterlegt jeder Benutzer ein persönliches API-Token in seinem Benutzer-Formular (Abschnitt *SVAN Paperless NGX*).
 5. **Zusatzfelder (optional):** Unter **Mapping > Zusatzfelder** legst du fest, welche ERPNext-Felder welches Paperless-NGX-Zusatzfeld befüllen. Ein Zusatzfeld kann aus mehreren DocTypes gespeist werden. Auch die ID (`name`) des Datensatzes kann Quelle sein.
-6. **Rückmeldung von Paperless NGX (optional, empfohlen):** Klicke im Abschnitt *Rückmeldung von Paperless NGX (Webhook)* auf *Secret erzeugen*. Lege danach in Paperless NGX einen Workflow mit dem Auslöser *Document Updated* und einer Webhook-Aktion an, mit den Werten aus dem Hilfetext dieses Abschnitts. Ohne den Webhook erfährt ERPNext von Änderungen in Paperless NGX nur über den zeitgesteuerten Abgleich (gelöschte Dokumente und Versionen, neue Versionen, Titel und Bezeichnungen, gelöschte oder umbenannte Schlagworte, Zusatzfelder und Korrespondenten) und den täglichen Import. Schlagworte, Korrespondent und Zusatzfeld-Werte eines einzelnen Dokuments kommen dann nicht zurück.
+6. **Rückmeldung von Paperless NGX (optional, empfohlen):** Klicke im Abschnitt *Rückmeldung von Paperless NGX (Webhook)* auf *Secret erzeugen*. Lege danach in Paperless NGX einen Workflow mit dem Auslöser *Document Updated* und einer Webhook-Aktion an, mit den Werten aus dem Hilfetext dieses Abschnitts. Ohne den Webhook erfährt ERPNext von Änderungen in Paperless NGX nur über den zeitgesteuerten Abgleich (gelöschte Dokumente und Versionen, neue Versionen, Titel und Bezeichnungen, gelöschte oder umbenannte Schlagworte, Zusatzfelder und Korrespondenten) und den täglichen Import. Schlagworte eines einzelnen Dokuments kommen dann mit dem nächsten Lauf zurück, Korrespondent und Zusatzfeld-Werte gar nicht.
 7. **Dateiimport (optional):** Wähle im Abschnitt *Dateiimport aus Paperless NGX* eine Zusatzfeld-Zuordnung als *Referenz für den Import*. Optional kommt ein *Import-Schlagwort* hinzu, das ein Dokument tragen muss. Jeder DocType der Whitelist braucht eine Quelle in dieser Zuordnung. Solange die Referenz gesetzt ist, werden Dateien eines DocTypes ohne Quelle nicht übertragen. Beim Speichern warnt ein Dialog vor solchen Lücken und vor Dateien, deren Referenz erst an Paperless NGX gehen muss. *Versuche, solange kein Business-Dokument gefunden wird* (Standard 10) begrenzt, wie oft ein Dokument ohne passenden Datensatz erneut versucht wird.
 
 Ab dann arbeiten zeitgesteuerte Aufträge, siehe [Wann übertragen wird](#wann-übertragen-wird). Die Schaltflächengruppen *Synchronisation* und *Wartung* in den Einstellungen starten einzelne Schritte von Hand.
@@ -77,7 +78,7 @@ Einstellungen und Listen liegen in der Seitenleiste **Paperless NGX**. So kommst
 | **Einstellungen** | Verbindung, Whitelists, Optionen, Webhook, Import, Schaltflächen für manuelle Läufe |
 | **Dateityp** | Bekannte Dateitypen und ihre MIME-Typen |
 | **Mapping > Schlagworte / Zusatzfelder / Korrespondenten** | Welches ERPNext-Schlagwort, -Feld bzw. welche Partei welchem Eintrag in Paperless NGX entspricht, und der Schalter *Bidirektional* je Zeile. Schlagwort- und Korrespondenten-Zuordnungen entstehen automatisch, Zusatzfeld-Zuordnungen von Hand. |
-| **Sync Log** | Jeder Übertragungsvorgang und jeder Fehler; *Aktionen > Als JSON exportieren* lädt die ausgewählten Einträge herunter. Einträge älter als 90 Tage entfernt Frappes Log-Bereinigung. |
+| **Sync Log** | Jeder Übertragungsvorgang und jeder Fehler; *Aktionen > Als JSON exportieren* lädt die ausgewählten Einträge herunter. Abgelehnte Webhook-Aufrufe werden in einem Eintrag je Minute gezählt. Einträge älter als 90 Tage entfernt Frappes Log-Bereinigung. |
 | **Datei**-Formular | Feld *Sync-Status*, Seitenbereich *Dubletten*. Die Vorschau funktioniert wie zuvor, auch wenn der Inhalt aus Paperless NGX kommt. |
 | **Benutzer**-Formular | Abschnitt *SVAN Paperless NGX*: persönliches API-Token |
 
@@ -124,17 +125,18 @@ Die zeitgesteuerten Aufträge laufen alle fünf Minuten, der Import einmal tägl
 
 | Ereignis | Wann |
 |---|---|
-| Datei angehängt | Ein Versuch sofort, scheitert er, mit dem nächsten Lauf. Paperless NGX verarbeitet den Upload selbstständig. Der nächste Lauf setzt die Datei auf `synced` und entfernt ggf. den Inhalt. |
-| Schlagworte, Partei oder zugeordnete Felder des Datensatzes geändert, Datensatz oder Datei umbenannt | Sofort vorgemerkt, mit dem nächsten Lauf übertragen |
+| Datei angehängt | Ein Versuch direkt nach dem Speichern, im Hintergrund; scheitert er, mit dem nächsten Lauf. Paperless NGX verarbeitet den Upload selbstständig. Der nächste Lauf setzt die Datei auf `synced` und entfernt ggf. den Inhalt. |
+| Schlagworte, Partei oder zugeordnete Felder des Datensatzes geändert, Datensatz oder Datei umbenannt | Sofort vorgemerkt, mit dem nächsten Lauf übertragen; ein Schlagwort geht an alle Dokumente des Datensatzes |
 | ERPNext-Schlagwort oder Parteiname umbenannt | Sofort (Schlagwort bzw. Korrespondent in Paperless NGX wird umbenannt) |
-| Datei gelöscht | Sofort (Archiv-Markierung bzw. Löschen in Paperless NGX) |
+| Datei gelöscht | Sofort (Archiv-Markierung bzw. Löschen in Paperless NGX); wenige Sekunden später verliert der Datensatz die Schlagworte, die nur dieses Dokument trug, außer es war das letzte |
 | Whitelist geändert | Mit dem nächsten Lauf; Dateien eines wieder aufgenommenen DocTypes schicken ihre Metadaten erneut |
 
 **Paperless NGX nach ERPNext**
 
 | Ereignis | Wann |
 |---|---|
-| Schlagworte, Korrespondent, Zusatzfeld-Werte, Titel oder Versionsbezeichnung eines Dokuments geändert | Sofort per Webhook. Ohne Webhook kommen Titel und Bezeichnungen mit dem nächsten Lauf, der Rest gar nicht. |
+| Schlagwort an einem Dokument hinzugefügt oder entfernt | Sofort per Webhook, sonst mit dem nächsten Lauf; ändert nur den Datensatz, nicht seine anderen Dokumente |
+| Korrespondent, Zusatzfeld-Werte, Titel oder Versionsbezeichnung eines Dokuments geändert | Sofort per Webhook. Ohne Webhook kommen Titel und Bezeichnungen mit dem nächsten Lauf, der Rest gar nicht. |
 | Version hinzugefügt oder gelöscht | Sofort per Webhook, sonst mit dem nächsten Lauf |
 | Dokument gelöscht (auch in den Papierkorb), Dokument oder Version aus dem Papierkorb wiederhergestellt | Mit dem nächsten Lauf (Paperless NGX meldet beides nicht) |
 | Schlagwort oder Zusatzfeld gelöscht bzw. umbenannt, Korrespondent umbenannt | Mit dem nächsten Lauf (Paperless NGX meldet beides nicht) |
@@ -162,7 +164,7 @@ bench --site $SITE execute svan_paperless_bridge.utils.maintenance.restore_physi
 bench --site $SITE uninstall-app svan_paperless_bridge
 ```
 
-Die Deinstallation entfernt die Zusatzfelder der App an Datei und Benutzer. Die Dokumente in Paperless NGX bleiben.
+Die Deinstallation entfernt die Zusatzfelder der App an Datei und Benutzer. Der Benutzer *Paperless NGX* bleibt, weil der Verlauf der Datensätze auf ihn verweist. Die Dokumente in Paperless NGX bleiben.
 
 ## Entwicklung
 

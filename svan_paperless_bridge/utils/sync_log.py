@@ -12,11 +12,10 @@ def log_sync_event(file_name, settings, log_type, source, title, details=None):
 
 	Kept in a module of its own (instead of remaining part of paperless_sync.py)
 	so that both paperless_sync.py and tag_sync.py can use this function without
-	creating a circular import: paperless_sync.py imports
-	get_paperless_tag_ids_for_document() from tag_sync.py (for uploading tags
-	along with a file), while tag_sync.py needs log_sync_event() for its own
-	logging - a direct import of paperless_sync.py from tag_sync.py would no
-	longer be possible.
+	creating a circular import: paperless_sync.py imports tag_sync.py (e.g. to
+	repair stale tag IDs on upload), while tag_sync.py needs log_sync_event() for
+	its own logging - a direct import of paperless_sync.py from tag_sync.py would
+	no longer be possible.
 
 	An error inside this function is logged the standard Frappe way
 	(frappe.log_error, including a traceback) so that a logging failure never
@@ -31,22 +30,26 @@ def log_sync_event(file_name, settings, log_type, source, title, details=None):
 
 	Every entry also stores a snapshot of the file, its business document and the
 	mapping state (see log_context.collect_log_context()) for later analysis of
-	exported logs.
+	exported logs. Returns the name of the entry, None if logging failed.
 	"""
 	try:
 		title = _truncate_to_field_length("SVAN Paperless Sync Log", "title", title)
-		frappe.get_doc(
-			{
-				"doctype": "SVAN Paperless Sync Log",
-				"log_datetime": frappe.utils.now_datetime(),
-				"log_type": log_type,
-				"source": source,
-				"reference_file": file_name,
-				"title": title,
-				"details": details,
-				"context": _collect_context(file_name, settings),
-			}
-		).insert(ignore_permissions=True)
+		return (
+			frappe.get_doc(
+				{
+					"doctype": "SVAN Paperless Sync Log",
+					"log_datetime": frappe.utils.now_datetime(),
+					"log_type": log_type,
+					"source": source,
+					"reference_file": file_name,
+					"title": title,
+					"details": details,
+					"context": _collect_context(file_name, settings),
+				}
+			)
+			.insert(ignore_permissions=True)
+			.name
+		)
 	except Exception:
 		frappe.log_error(
 			title=f"SVAN Paperless Sync Log: logging failed ({source})",

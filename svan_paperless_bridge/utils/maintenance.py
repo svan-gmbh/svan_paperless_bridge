@@ -2,8 +2,8 @@
 # License: gpl-3.0
 
 import frappe
-import requests
 
+from svan_paperless_bridge.file_content import download_original
 from svan_paperless_bridge.file_versions import own_version_id
 from svan_paperless_bridge.preview import PREVIEW_METHOD_PATH, is_preview_url
 
@@ -55,18 +55,7 @@ def restore_physical_file_from_paperless(file_doc, settings, document_id=None, v
 	"""
 	if not document_id:
 		document_id, version_id = file_doc.svan_paperless_document_id, own_version_id(file_doc)
-	token = settings.get_password("api_token", raise_exception=False)
-	url = (
-		settings.api_url.rstrip("/")
-		+ f"/documents/{document_id}/download/?original=true&version={version_id or document_id}"
-	)
-
-	response = requests.get(
-		url,
-		headers={"Authorization": f"Token {token}"},
-		timeout=settings.api_call_timeout or 30,
-		verify=True,
-	)
+	response = download_original(settings, document_id, version_id)
 	response.raise_for_status()
 
 	file_doc.file_url = ""

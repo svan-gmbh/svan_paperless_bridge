@@ -7,20 +7,21 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SVAN Paperless NGX Bridge VERSION\n"
 "Report-Msgid-Bugs-To: post@svan.gmbh\n"
-"POT-Creation-Date: 2026-10-27 15:55+0053\n"
-"PO-Revision-Date: 2026-10-27 15:55+0053\n"
+"POT-Creation-Date: 2026-11-27 15:55+0053\n"
+"PO-Revision-Date: 2026-11-27 15:55+0053\n"
 "Last-Translator: post@svan.gmbh\n"
 "Language-Team: post@svan.gmbh\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.16.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_source/svan_paperless_custom_field_source.py:26
 msgid "\"File\" cannot be used as a source DocType."
 msgstr ""
 
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.py:127
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.py:128
+#, python-brace-format
 msgid "\"{0}\" is already listed in the DocType whitelist - each DocType may appear only once."
 msgstr ""
 
@@ -28,7 +29,8 @@ msgstr ""
 msgid "'API Timeout (Seconds)' must be greater than 0."
 msgstr ""
 
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.py:105
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.py:106
+#, python-brace-format
 msgid "'Bidirectional' was switched off - source field \"{0}\" on \"{1}\" is a link field and syncing back would otherwise have to rename or relink a foreign master record."
 msgstr ""
 
@@ -36,36 +38,42 @@ msgstr ""
 msgid "'Bidirectional' was switched off for the reference of the file import."
 msgstr ""
 
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.py:52
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.py:53
+#, python-brace-format
 msgid "'Bidirectional' was switched off for {0} - the display name of this party type is recalculated from several fields on save and therefore cannot be written back."
 msgstr ""
 
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.py:115
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.py:116
+#, python-brace-format
 msgid "'{0}' is not a valid field on '{1}'. For Party Fieldname, pick the technical fieldname from the suggestions (not the field label)."
 msgstr ""
 
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_source/svan_paperless_custom_field_source.py:55
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_source/svan_paperless_custom_field_source.py:56
+#, python-brace-format
 msgid "'{0}' is not a valid field on '{1}'. For Source Fieldname, use the technical fieldname (not the field label)."
 msgstr ""
 
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.py:126
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.py:127
+#, python-brace-format
 msgid "'{0}' on '{1}' is not a link field. Party Fieldname must link to the party master record (e.g. Customer/Supplier)."
 msgstr ""
 
 #. Header text in the Paperless NGX Workspace
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json:4
 msgid "<span class=\"h4\"><b>Paperless NGX</b></span>"
 msgstr ""
 
 #: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.py:147
+#, python-brace-format
 msgid "A mapping for Paperless custom field ID {0} already exists ({1})."
 msgstr ""
 
 #: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.py:84
+#, python-brace-format
 msgid "A mapping for {0} {1} already exists ({2})."
 msgstr ""
 
-#: svan_paperless_bridge/webhook_sync.py:113
+#: svan_paperless_bridge/webhook_sync.py:123
 msgid "A new webhook secret has been generated. Please update the \"Webhook-Secret\" header of the webhook action in Paperless NGX to this value manually."
 msgstr ""
 
@@ -75,39 +83,39 @@ msgstr ""
 
 #. Label of the api_call_timeout (Int) field in DocType 'SVAN Paperless
 #. Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:165
 msgid "API Timeout (Seconds)"
 msgstr ""
 
 #. Custom field definition
 #. Label of the api_token (Password) field in DocType 'SVAN Paperless Settings'
-#: svan_paperless_bridge/custom_fields.py:180
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/custom_fields.py:194
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:55
 #: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.py:392
 msgid "API Token"
 msgstr ""
 
 #. Label of the api_url (Data) field in DocType 'SVAN Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:47
 #: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.py:389
 msgid "API URL"
 msgstr ""
 
 #. Label of the nachbearbeitung_section (Section Break) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:109
 msgid "After The Transfer"
 msgstr ""
 
 #. Description of the 'Maximum Runtime (Seconds)' (Int) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:170
 msgid "After this, the scheduled job stops itself in a controlled way. Frappe forcibly terminates scheduled jobs of this kind after 300 seconds, so this value should stay well below that. Does NOT apply to the manual \"Transfer New Files\" button."
 msgstr ""
 
 #. Label of the whitelisted_doctypes (Table) field in DocType 'SVAN Paperless
 #. Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:82
 msgid "Allowed DocTypes"
 msgstr ""
 
@@ -117,7 +125,7 @@ msgstr ""
 
 #. Label of the whitelisted_file_types (Table MultiSelect) field in DocType
 #. 'SVAN Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:94
 msgid "Allowed File Types"
 msgstr ""
 
@@ -129,9 +137,17 @@ msgstr ""
 msgid "An import tag needs a reference for the import."
 msgstr ""
 
+#: svan_paperless_bridge/attachment_removal.py:220
+msgid "An unexpected error occurred, see the sync log."
+msgstr ""
+
+#: svan_paperless_bridge/attachment_removal.py:217
+msgid "Another process was working on these files at the same moment."
+msgstr ""
+
 #. Label of the archive_deleted_files (Check) field in DocType 'SVAN Paperless
 #. Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:128
 msgid "Archive Instead Of Deleting"
 msgstr ""
 
@@ -139,8 +155,8 @@ msgstr ""
 #. Correspondent Mapping'
 #. Description of the 'Frappe Tag' (Link) field in DocType 'SVAN Paperless Tag
 #. Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json:36
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json:26
 msgid "As long as this is filled in, the field is never changed automatically again."
 msgstr ""
 
@@ -150,30 +166,31 @@ msgstr ""
 #. Paperless Custom Field Mapping'
 #. Description of the 'Paperless Tag ID' (Int) field in DocType 'SVAN Paperless
 #. Tag Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json:17
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:20
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json:16
 msgid "Assigned by the API."
 msgstr ""
 
 #. Label of the attempts (Int) field in DocType 'SVAN Paperless Import'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json:43
 msgid "Attempts"
 msgstr ""
 
 #. Label of the max_import_attempts (Int) field in DocType 'SVAN Paperless
 #. Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:198
 msgid "Attempts While No Business Document Is Found"
 msgstr ""
 
-#: svan_paperless_bridge/custom_field_sync.py:85
+#: svan_paperless_bridge/custom_field_sync.py:86
+#, python-brace-format
 msgid "Automatic creation is not supported for data type \"{0}\" (it requires additional configuration in Paperless NGX)."
 msgstr ""
 
 #. Label of the grundlagen_section (Section Break) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:40
 msgid "Basics"
 msgstr ""
 
@@ -183,33 +200,41 @@ msgstr ""
 #. Field Mapping'
 #. Label of the bidirectional (Check) field in DocType 'SVAN Paperless Tag
 #. Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json:50
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:59
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json:41
 msgid "Bidirectional"
+msgstr ""
+
+#: svan_paperless_bridge/file_list_delete.py:125
+msgid "Bulk Operation Failed"
+msgstr ""
+
+#: svan_paperless_bridge/file_list_delete.py:103
+msgid "Bulk Operation Successful"
 msgstr ""
 
 #. Label of the business_doctype (Link) field in DocType 'SVAN Paperless
 #. Import'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json:60
 msgid "Business DocType"
 msgstr ""
 
 #. Description of the 'Source Fields' (Table) field in DocType 'SVAN Paperless
 #. Custom Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:74
 msgid "Business DocType/fieldname pairs whose value is transferred as the value of this Paperless custom field when a file is uploaded. If no row exists for the DocType of the uploaded document, the custom field is simply omitted."
 msgstr ""
 
 #. Label of the business_name (Dynamic Link) field in DocType 'SVAN Paperless
 #. Import'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json:68
 msgid "Business Document"
 msgstr ""
 
 #. Description of the 'Source Fields (Count)' (Int) field in DocType 'SVAN
 #. Paperless Custom Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:45
 msgid "Calculated automatically from the source fields on save. Intended as a list column only and hidden in the form."
 msgstr ""
 
@@ -231,37 +256,40 @@ msgid "Compare With Paperless NGX Now"
 msgstr ""
 
 #: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.py:296
+#, python-brace-format
 msgid "Connection successful. Correspondent '{0}' found."
 msgstr ""
 
 #. Label of the context_section (Section Break) field in DocType 'SVAN
 #. Paperless Sync Log'
 #. Label of the context (JSON) field in DocType 'SVAN Paperless Sync Log'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json:85
 msgid "Context"
 msgstr ""
 
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.py:287
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.py:288
+#, python-brace-format
 msgid "Correspondent '{0}' was not found in Paperless NGX and has been created automatically (ID {1})."
 msgstr ""
 
 #. Label of the svan_default_correspondent_id (Data) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:70
 #: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.py:398
 msgid "Correspondent ID"
 msgstr ""
 
 #. Label of a Sidebar Item
 #. Label of a Workspace Sidebar Item
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/sidebar/paperless_ngx/paperless_ngx.json
-#: svan_paperless_bridge/workspace_sidebar/paperless_ngx.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/sidebar/paperless_ngx/paperless_ngx.json:90
+#: svan_paperless_bridge/workspace_sidebar/paperless_ngx.json:70
 msgid "Correspondents"
 msgstr ""
 
 #. Description of the 'Feedback From Paperless NGX (Webhook)' (Section Break)
 #. field in DocType 'SVAN Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:143
+#, python-brace-format
 msgid "Create the workflow for this manually in Paperless NGX:<ul><li><b>Trigger type</b>: \"Document Updated\"</li><li><b>Action type</b>: \"Webhook\"</li><li><b>Webhook URL</b> (example): <code>https://erp.example.com/api/method/svan_paperless_bridge.webhook_sync.receive_update</code></li><li><b>Use parameters for webhook body</b>: NOT set</li><li><b>Send webhook payload as JSON</b>: NOT set</li><li><b>Webhook body</b>: <code>{\"document_id\": {{ doc_id }}}</code></li><li><b>Webhook headers</b>: <code>Webhook-Secret</code> = the value from the \"Webhook Secret\" field below, and <code>Content-Type</code> = <code>application/json</code></li><li><b>Include document</b>: NOT set</li></ul>"
 msgstr ""
 
@@ -271,32 +299,32 @@ msgstr ""
 
 #. Label of a Sidebar Item
 #. Label of a Workspace Sidebar Item
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/sidebar/paperless_ngx/paperless_ngx.json
-#: svan_paperless_bridge/workspace_sidebar/paperless_ngx.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/sidebar/paperless_ngx/paperless_ngx.json:75
+#: svan_paperless_bridge/workspace_sidebar/paperless_ngx.json:59
 msgid "Custom Fields"
 msgstr ""
 
 #. Label of the paperless_custom_field_type (Select) field in DocType 'SVAN
 #. Paperless Custom Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:41
 msgid "Data Type"
 msgstr ""
 
 #. Description of the 'Data Type' (Select) field in DocType 'SVAN Paperless
 #. Custom Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:37
 msgid "Data type used when creating the custom field automatically."
 msgstr ""
 
 #. Label of the log_datetime (Datetime) field in DocType 'SVAN Paperless Sync
 #. Log'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json:26
 msgid "Date/Time"
 msgstr ""
 
 #. Label of the default_correspondent (Data) field in DocType 'SVAN Paperless
 #. Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:62
 #: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.py:395
 msgid "Default Correspondent"
 msgstr ""
@@ -305,48 +333,64 @@ msgstr ""
 msgid "Delete Physical Files Retroactively"
 msgstr ""
 
+#: svan_paperless_bridge/file_list_delete.py:101
+#, python-brace-format
+msgid "Deleted {0} records from {1} doctype"
+msgstr ""
+
+#: svan_paperless_bridge/attachment_removal.py:158
+#, python-brace-format
+msgid "Deleted: {0}. Not deleted: {1}. Reason: {2} Please delete the rest again later."
+msgstr ""
+
 #. Label of the archive_section (Section Break) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:121
 msgid "Deleting Files"
 msgstr ""
 
 #. Description of the 'Archive Instead Of Deleting' (Check) field in DocType
 #. 'SVAN Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:125
 msgid "Deleting a file in ERPNext never deletes anything in Paperless NGX. Instead \" (archived)\" is added to the version label of the file there, and to the title of the document once its last file is deleted. Paperless NGX documents and versions marked so are not imported again. Without this option, deleting a file deletes its document or version in Paperless NGX as well."
+msgstr ""
+
+#: svan_paperless_bridge/file_list_delete.py:91
+#, python-brace-format
+msgid "Deleting {0}"
 msgstr ""
 
 #: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.js:193
 msgid "Deletion has been started in the background."
 msgstr ""
 
-#: svan_paperless_bridge/paperless_delete.py:553
+#: svan_paperless_bridge/paperless_delete.py:567
+#, python-brace-format
 msgid "Deletion in Paperless NGX failed (HTTP {0}) - deletion is blocked for now."
 msgstr ""
 
 #. Label of the details (Small Text) field in DocType 'SVAN Paperless Import'
 #. Label of the details (Code) field in DocType 'SVAN Paperless Sync Log'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json:86
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json:78
 msgid "Details"
 msgstr ""
 
 #. Description of the 'Rename Supported' (Check) field in DocType 'SVAN
 #. Paperless Whitelisted DocType'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json:39
 msgid "Determined automatically: whether a correspondent renamed directly in Paperless NGX can be written back to the display name of the party master record linked here (see correspondent_sync.can_rename_via_title_field())."
 msgstr ""
 
 #. Label of the document_type (Link) field in DocType 'SVAN Paperless
 #. Whitelisted DocType'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json:19
 msgid "DocType"
 msgstr ""
 
 #. Label of the whitelist_section (Section Break) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:76
 msgid "DocType Whitelist"
 msgstr ""
 
@@ -359,54 +403,54 @@ msgstr ""
 msgid "Download"
 msgstr ""
 
-#: svan_paperless_bridge/public/js/file_duplicates.js:57
+#: svan_paperless_bridge/public/js/file_duplicates.js:54
 msgid "Duplicates"
 msgstr ""
 
 #. Description of the 'Source DocType' (Link) field in DocType 'SVAN Paperless
 #. Custom Field Source'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_source/svan_paperless_custom_field_source.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_source/svan_paperless_custom_field_source.json:13
 msgid "E.g. \"Purchase Invoice\"."
 msgstr ""
 
 #. Description of the 'Party DocType' (Link) field in DocType 'SVAN Paperless
 #. Correspondent Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json:27
 msgid "E.g. \"Supplier\" or \"Customer\"."
 msgstr ""
 
 #. Description of the 'Source Fieldname' (Autocomplete) field in DocType 'SVAN
 #. Paperless Custom Field Source'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_source/svan_paperless_custom_field_source.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_source/svan_paperless_custom_field_source.json:22
 msgid "E.g. \"bill_no\". The input suggests matching fields of the source DocType selected above as you type."
 msgstr ""
 
 #. Description of the 'Details' (Code) field in DocType 'SVAN Paperless Sync
 #. Log'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json:75
 msgid "E.g. exception type and traceback."
 msgstr ""
 
 #. Description of the 'API URL' (Data) field in DocType 'SVAN Paperless
 #. Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:43
 msgid "E.g. https://paperless.example.com/api/"
 msgstr ""
 
 #. Description of the 'File' (Link) field in DocType 'SVAN Paperless Sync Log'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json:53
 msgid "Empty for errors that cannot be attributed to a single file (e.g. settings validation)."
 msgstr ""
 
 #. Label of the enforce_document_permissions (Check) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:140
 msgid "Enforce Paperless NGX Document Permissions On Preview"
 msgstr ""
 
 #. Option for the 'Log Type' (Select) field in DocType 'SVAN Paperless Sync
 #. Log'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json:36
 msgid "Error"
 msgstr ""
 
@@ -415,6 +459,7 @@ msgid "Error: no API token configured."
 msgstr ""
 
 #: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.py:306
+#, python-brace-format
 msgid "Error: {0} - {1}"
 msgstr ""
 
@@ -422,75 +467,87 @@ msgstr ""
 msgid "Export as JSON"
 msgstr ""
 
-#: svan_paperless_bridge/public/js/svan_marker_tooltip.js:17
+#: svan_paperless_bridge/file_content.py:58
+msgid "Export as zip"
+msgstr ""
+
+#: svan_paperless_bridge/public/js/svan_marker_tooltip.js:18
+#, python-brace-format
 msgid "Extension from {0}"
 msgstr ""
 
 #. Label of the webhook_section (Section Break) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:146
 msgid "Feedback From Paperless NGX (Webhook)"
 msgstr ""
 
 #. Label of the file (Link) field in DocType 'SVAN Paperless Import'
 #. Label of the reference_file (Link) field in DocType 'SVAN Paperless Sync
 #. Log'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json
+#: svan_paperless_bridge/file_list_delete.py:91
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json:75
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json:58
 msgid "File"
 msgstr ""
 
-#: svan_paperless_bridge/paperless_delete.py:227
+#: svan_paperless_bridge/paperless_delete.py:231
+#, python-brace-format
 msgid "File '{0}' could not be marked as archived in Paperless NGX - deletion is blocked for now."
 msgstr ""
 
-#: svan_paperless_bridge/paperless_delete.py:134
+#: svan_paperless_bridge/paperless_delete.py:136
+#, python-brace-format
 msgid "File '{0}' is currently being synced to Paperless NGX - it can only be deleted once the sync has finished. Please try again shortly."
 msgstr ""
 
 #. Label of the file_extension (Data) field in DocType 'SVAN Paperless File
 #. Type'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_file_type/svan_paperless_file_type.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_file_type/svan_paperless_file_type.json:18
 msgid "File Extension"
 msgstr ""
 
 #. Label of the import_section (Section Break) field in DocType 'SVAN Paperless
 #. Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:190
 msgid "File Import From Paperless NGX"
+msgstr ""
+
+#: svan_paperless_bridge/file_content.py:62
+msgid "File Manager"
 msgstr ""
 
 #. Label of the file_type (Link) field in DocType 'SVAN Paperless Whitelisted
 #. File Type'
 #. Label of a Sidebar Item
 #. Label of a Workspace Sidebar Item
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_file_type/svan_paperless_whitelisted_file_type.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/sidebar/paperless_ngx/paperless_ngx.json
-#: svan_paperless_bridge/workspace_sidebar/paperless_ngx.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_file_type/svan_paperless_whitelisted_file_type.json:15
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/sidebar/paperless_ngx/paperless_ngx.json:30
+#: svan_paperless_bridge/workspace_sidebar/paperless_ngx.json:26
 msgid "File Type"
 msgstr ""
 
 #. Label of the filetype_whitelist_section (Section Break) field in DocType
 #. 'SVAN Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:88
 msgid "File Type Whitelist"
 msgstr ""
 
 #. Description of the 'File Import From Paperless NGX' (Section Break) field in
 #. DocType 'SVAN Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:187
 msgid "Files created in Paperless NGX with a whitelisted document type and a value in the reference are attached to the matching business document. A later change of the document type or reference in Paperless NGX moves the file to the matching business document, or removes it from ERPNext if none matches. Checked on every update reported by the webhook and once a day."
 msgstr ""
 
 #. Description of the 'Correspondent ID' (Data) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:66
 msgid "Filled automatically on save from the correspondent that was found (see connection test)."
 msgstr ""
 
 #. Description of the 'Paperless Document Type ID' (Int) field in DocType 'SVAN
 #. Paperless Whitelisted DocType'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json:47
 msgid "Filled automatically on the first file upload for this DocType, as soon as the corresponding document type has been found or created."
 msgstr ""
 
@@ -508,12 +565,12 @@ msgstr ""
 
 #. Description of the 'API Timeout (Seconds)' (Int) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:161
 msgid "For a single upload call."
 msgstr ""
 
 #. Label of the frappe_tag (Link) field in DocType 'SVAN Paperless Tag Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json:31
 msgid "Frappe Tag"
 msgstr ""
 
@@ -527,13 +584,13 @@ msgstr ""
 
 #. Description of the 'Import Scan Watermark' (Data) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:202
 msgid "Highest \"modified\" timestamp of Paperless NGX seen by the last import scan; the next scan only looks at files changed after it. Empty: full scan."
 msgstr ""
 
 #. Description of the 'Attempts While No Business Document Is Found' (Int)
 #. field in DocType 'SVAN Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:195
 msgid "How often a file is retried (once per import run) while no business document matches its reference. A later change of the file in Paperless NGX starts the attempts over."
 msgstr ""
 
@@ -543,19 +600,19 @@ msgstr ""
 
 #. Description of the 'Bidirectional' (Check) field in DocType 'SVAN Paperless
 #. Correspondent Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json:46
 msgid "If this correspondent is renamed, replaced or removed in Paperless NGX, this option applies the change in ERPNext: it renames the display name of the linked master record (e.g. Customer/Supplier) and relinks or clears the party field on business documents. Switched off automatically for party types whose display name cannot be written back (e.g. \"Contact\", whose display name is calculated from several fields). Syncing from ERPNext to Paperless NGX is independent of this option and always runs."
 msgstr ""
 
 #. Description of the 'Bidirectional' (Check) field in DocType 'SVAN Paperless
 #. Custom Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:55
 msgid "If this custom field value is changed directly in Paperless NGX (webhook), the change is only applied to ALL source fields listed below when this option is enabled. Switched off automatically on save if one of the source fields is a link field, and locked while the mapping is the reference of the file import. Syncing from ERPNext to Paperless NGX is independent of this option and always runs."
 msgstr ""
 
 #. Description of the 'Bidirectional' (Check) field in DocType 'SVAN Paperless
 #. Tag Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json:37
 msgid "If this tag is changed directly in Paperless NGX (webhook), the change is only applied to ERPNext when this option is enabled. Syncing from ERPNext to Paperless NGX is independent of this option and always runs."
 msgstr ""
 
@@ -565,40 +622,40 @@ msgstr ""
 
 #. Label of the import_scan_watermark (Data) field in DocType 'SVAN Paperless
 #. Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:206
 msgid "Import Scan Watermark"
 msgstr ""
 
 #. Label of the import_tag (Link) field in DocType 'SVAN Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:221
 msgid "Import Tag"
 msgstr ""
 
 #. Option for the 'Log Type' (Select) field in DocType 'SVAN Paperless Sync
 #. Log'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json:36
 msgid "Info"
 msgstr ""
 
 #. Description of the 'Sync Config Version' (Int) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:99
 msgid "Internal counter, incremented automatically whenever the whitelist changes. Determines which files the scheduled job re-evaluates for sync relevance on its next run."
 msgstr ""
 
-#: svan_paperless_bridge/webhook_sync.py:171
+#: svan_paperless_bridge/webhook_sync.py:159
 msgid "Invalid webhook secret."
 msgstr ""
 
 #. Label of the delete_physical_file (Check) field in DocType 'SVAN Paperless
 #. Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:116
 msgid "Keep File Content Only In Paperless NGX"
 msgstr ""
 
 #. Label of the last_attempt (Datetime) field in DocType 'SVAN Paperless
 #. Import'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json:50
 msgid "Last Attempt"
 msgstr ""
 
@@ -608,30 +665,30 @@ msgstr ""
 #. Field Mapping'
 #. Label of the last_synced (Datetime) field in DocType 'SVAN Paperless Tag
 #. Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json:56
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:65
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json:47
 msgid "Last Synced"
 msgstr ""
 
 #. Label of a Card Break in the Paperless NGX Workspace
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json:87
 msgid "Log"
 msgstr ""
 
 #. Label of the log_type (Select) field in DocType 'SVAN Paperless Sync Log'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json:35
 msgid "Log Type"
 msgstr ""
 
 #. Label of the mime_type (Data) field in DocType 'SVAN Paperless File Type'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_file_type/svan_paperless_file_type.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_file_type/svan_paperless_file_type.json:27
 msgid "MIME Type"
 msgstr ""
 
 #. Description of the 'API Token' (Password) field in DocType 'SVAN Paperless
 #. Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:52
 msgid "MUST belong to an unrestricted (superuser) account - this is checked on save. For files it is not allowed to see, a restricted token would report \"no longer exists\" instead of \"no permission\" and thereby allow a deletion in ERPNext that should have been blocked."
 msgstr ""
 
@@ -646,21 +703,21 @@ msgstr ""
 #. Label of a Sidebar Item
 #. Label of a Card Break in the Paperless NGX Workspace
 #. Label of a Workspace Sidebar Item
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/sidebar/paperless_ngx/paperless_ngx.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json
-#: svan_paperless_bridge/workspace_sidebar/paperless_ngx.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/sidebar/paperless_ngx/paperless_ngx.json:46
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json:48
+#: svan_paperless_bridge/workspace_sidebar/paperless_ngx.json:38
 msgid "Mapping"
 msgstr ""
 
 #. Label of the max_files_per_run (Int) field in DocType 'SVAN Paperless
 #. Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:183
 msgid "Maximum Files Per Run"
 msgstr ""
 
 #. Label of the max_runtime_seconds (Int) field in DocType 'SVAN Paperless
 #. Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:174
 msgid "Maximum Runtime (Seconds)"
 msgstr ""
 
@@ -671,7 +728,7 @@ msgstr ""
 
 #. Description of the 'Default Correspondent' (Data) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:59
 msgid "Name, matched case-insensitively."
 msgstr ""
 
@@ -679,7 +736,8 @@ msgstr ""
 msgid "No files with status 'broken' found."
 msgstr ""
 
-#: svan_paperless_bridge/paperless_delete.py:417
+#: svan_paperless_bridge/paperless_delete.py:432
+#, python-brace-format
 msgid "No personal Paperless NGX API token configured - deletion of file '{0}' cannot be verified and is therefore blocked."
 msgstr ""
 
@@ -691,135 +749,157 @@ msgstr ""
 msgid "Not created yet"
 msgstr ""
 
+#: svan_paperless_bridge/file_list_delete.py:121
+#, python-brace-format
+msgid "Not deleted: {0}"
+msgstr ""
+
 #. Description of the 'Keep File Content Only In Paperless NGX' (Check) field
 #. in DocType 'SVAN Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:113
 msgid "Once a file has been transferred, deletes its local content and points the file URL at an internal preview route that fetches the content from Paperless NGX on demand. Applies to files imported from Paperless NGX as well: without this option their content is downloaded. The File document itself is always kept."
 msgstr ""
 
 #. Description of the 'Allowed DocTypes' (Table) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:79
 msgid "Only files attached to one of the DocTypes listed here are synced to Paperless NGX by the scheduled job. If the list is empty, nothing is synced. The \"Party Fieldname\" column optionally defines which field on that DocType holds the party (e.g. Supplier/Customer) used as the document-specific correspondent."
 msgstr ""
 
 #. Description of the 'Allowed File Types' (Table MultiSelect) field in DocType
 #. 'SVAN Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:91
 msgid "Only files with an extension or MIME type listed here are synced, independently of the DocType whitelist above. If the list is empty, nothing is synced."
 msgstr ""
 
 #. Description of the 'MIME Type' (Data) field in DocType 'SVAN Paperless File
 #. Type'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_file_type/svan_paperless_file_type.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_file_type/svan_paperless_file_type.json:23
 msgid "Optional, e.g. \"application/x-msdownload\"."
 msgstr ""
 
 #. Description of the 'Import Tag' (Link) field in DocType 'SVAN Paperless
 #. Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:218
 msgid "Optional. Only files carrying this tag in Paperless NGX are imported. It is not added to the business document, so it disappears from the file after the import."
 msgstr ""
 
 #. Description of the 'Reference For Import' (Link) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:210
 msgid "Optional. The custom field mapping whose value identifies the business document of a file created in Paperless NGX (e.g. the source \"ID (name)\"). Files are imported for every whitelisted DocType this mapping has a source on. The value is never written back from Paperless NGX, so the mapping stays without \"Bidirectional\"."
 msgstr ""
 
 #. Description of the 'Party Fieldname' (Autocomplete) field in DocType 'SVAN
 #. Paperless Whitelisted DocType'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json:31
 msgid "Optional. The link field holding the party that becomes the correspondent. Examples: \"customer\" on \"Sales Order\"; \"party_name\" on \"Quotation\" (a dynamic link: whether it is a Customer, Lead, ... comes from \"quotation_to\"). The party is the linked master record and its title field is transferred as the correspondent name. The input only suggests matching link fields. Used to resolve a document-specific correspondent via the correspondent mapping instead of the global default. Leave empty if this DocType has no suitable party."
 msgstr ""
 
-#: svan_paperless_bridge/paperless_delete.py:177
+#: svan_paperless_bridge/paperless_delete.py:165
 msgid "Original Has Other Versions"
 msgstr ""
 
 #. Label of the paperless_correspondent_id (Int) field in DocType 'SVAN
 #. Paperless Correspondent Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json:21
 msgid "Paperless Correspondent ID"
 msgstr ""
 
 #. Label of the paperless_custom_field_id (Int) field in DocType 'SVAN
 #. Paperless Custom Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:24
 msgid "Paperless Custom Field ID"
 msgstr ""
 
 #. Label of the paperless_custom_field_name (Data) field in DocType 'SVAN
 #. Paperless Custom Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:32
 msgid "Paperless Custom Field Name"
 msgstr ""
 
 #. Label of the paperless_document_type_id (Int) field in DocType 'SVAN
 #. Paperless Whitelisted DocType'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json:51
 msgid "Paperless Document Type ID"
 msgstr ""
 
 #. Label of the paperless_document_type_name (Data) field in DocType 'SVAN
 #. Paperless Whitelisted DocType'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json:28
 msgid "Paperless Document Type Name"
 msgstr ""
 
 #. Title of a Sidebar
 #. Name of a Workspace
 #. Title of a Workspace Sidebar
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/sidebar/paperless_ngx/paperless_ngx.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json
-#: svan_paperless_bridge/workspace_sidebar/paperless_ngx.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/sidebar/paperless_ngx/paperless_ngx.json:120
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json:14
+#: svan_paperless_bridge/workspace_sidebar/paperless_ngx.json:94
 msgid "Paperless NGX"
 msgstr ""
 
 #. Label of the paperless_document_id (Int) field in DocType 'SVAN Paperless
 #. Import'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json:24
 msgid "Paperless NGX Document ID"
 msgstr ""
 
-#: svan_paperless_bridge/paperless_delete.py:171
-msgid "Paperless NGX cannot delete the original version of '{0}' on its own while other versions of it are attached here. Delete only the file in ERPNext? The original stays in Paperless NGX."
+#: svan_paperless_bridge/file_content.py:167
+#, python-brace-format
+msgid "Paperless NGX cannot be reached, so {0} could not be loaded. Please try again later."
 msgstr ""
 
-#: svan_paperless_bridge/paperless_delete.py:468
-#: svan_paperless_bridge/paperless_delete.py:521
+#: svan_paperless_bridge/attachment_removal.py:211
+msgid "Paperless NGX cannot be reached. Nothing was deleted. Please try again later."
+msgstr ""
+
+#: svan_paperless_bridge/original_question.py:46
+#, python-brace-format
+msgid "Paperless NGX cannot delete the original version of '{0}' on its own while other versions of it are attached: {1}. Delete only the file in ERPNext? The original stays in Paperless NGX."
+msgstr ""
+
+#: svan_paperless_bridge/paperless_delete.py:482
+#: svan_paperless_bridge/paperless_delete.py:535
 msgid "Paperless NGX is unreachable - deletion is blocked for now."
 msgstr ""
 
-#: svan_paperless_bridge/paperless_delete.py:484
+#: svan_paperless_bridge/paperless_delete.py:498
+#, python-brace-format
 msgid "Paperless NGX responded unexpectedly (HTTP {0}) - deletion is blocked for now."
 msgstr ""
 
-#: svan_paperless_bridge/preview.py:129
+#: svan_paperless_bridge/file_content.py:123
+#, python-brace-format
+msgid "Paperless NGX responded with status {0}, so {1} could not be loaded."
+msgstr ""
+
+#: svan_paperless_bridge/preview.py:143
+#, python-brace-format
 msgid "Paperless NGX responded with status {0}."
 msgstr ""
 
 #. Label of the paperless_tag_id (Int) field in DocType 'SVAN Paperless Tag
 #. Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json:20
 msgid "Paperless Tag ID"
 msgstr ""
 
 #. Label of the frappe_party (Dynamic Link) field in DocType 'SVAN Paperless
 #. Correspondent Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json:41
 msgid "Party"
 msgstr ""
 
 #. Label of the frappe_party_type (Link) field in DocType 'SVAN Paperless
 #. Correspondent Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json:32
 msgid "Party DocType"
 msgstr ""
 
 #. Label of the party_fieldname (Autocomplete) field in DocType 'SVAN Paperless
 #. Whitelisted DocType'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json:35
 msgid "Party Fieldname"
 msgstr ""
 
@@ -833,13 +913,13 @@ msgstr ""
 
 #. Description of the 'Paperless Document Type Name' (Data) field in DocType
 #. 'SVAN Paperless Whitelisted DocType'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json:24
 msgid "Prefilled with the translated DocType label when the DocType is selected (freely editable) and used on the first file upload to find or create a document type of the same name."
 msgstr ""
 
 #. Label of the vorschau_section (Section Break) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:133
 msgid "Preview Access Control"
 msgstr ""
 
@@ -857,24 +937,28 @@ msgstr ""
 
 #. Label of the import_reference_mapping (Link) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:213
 msgid "Reference For Import"
 msgstr ""
 
 #. Description of the 'Maximum Files Per Run' (Int) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:179
 msgid "Remaining files stay \"pending\" and are processed in the next run. Does NOT apply to the manual \"Transfer New Files\" button."
+msgstr ""
+
+#: svan_paperless_bridge/attachment_removal.py:163
+msgid "Removal Stopped"
 msgstr ""
 
 #. Label of the party_rename_supported (Check) field in DocType 'SVAN Paperless
 #. Whitelisted DocType'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json:43
 msgid "Rename Supported"
 msgstr ""
 
 #. Custom field definition
-#: svan_paperless_bridge/custom_fields.py:184
+#: svan_paperless_bridge/custom_fields.py:198
 msgid "Required to check access against the permission system of Paperless NGX. In Paperless NGX it can be found - or created anew - under your user name (top right) → \"My Profile\" → \"API Auth Token\" (copy button)."
 msgstr ""
 
@@ -892,37 +976,37 @@ msgstr ""
 
 #. Name of a DocType
 #. Label of a Link in the Paperless NGX Workspace
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json:65
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json:77
 msgid "SVAN Paperless Correspondent Mapping"
 msgstr ""
 
 #. Name of a DocType
 #. Label of a Link in the Paperless NGX Workspace
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:86
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json:67
 msgid "SVAN Paperless Custom Field Mapping"
 msgstr ""
 
 #. Name of a DocType
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_source/svan_paperless_custom_field_source.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_source/svan_paperless_custom_field_source.json:36
 msgid "SVAN Paperless Custom Field Source"
 msgstr ""
 
 #. Name of a DocType
 #. Label of a Link in the Paperless NGX Workspace
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_file_type/svan_paperless_file_type.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_file_type/svan_paperless_file_type.json:35
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json:38
 msgid "SVAN Paperless File Type"
 msgstr ""
 
 #. Name of a DocType
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json:96
 msgid "SVAN Paperless Import"
 msgstr ""
 
 #. Custom field definition
-#: svan_paperless_bridge/custom_fields.py:173
+#: svan_paperless_bridge/custom_fields.py:187
 msgid "SVAN Paperless NGX"
 msgstr ""
 
@@ -944,6 +1028,11 @@ msgstr ""
 #. Custom field definition
 #: svan_paperless_bridge/custom_fields.py:165
 msgid "SVAN Paperless NGX Bridge: Label of this file's version in Paperless NGX at the last match."
+msgstr ""
+
+#. Custom field definition
+#: svan_paperless_bridge/custom_fields.py:178
+msgid "SVAN Paperless NGX Bridge: Paperless NGX tag IDs of the business document at the last tag reconciliation (JSON list); empty until the first one."
 msgstr ""
 
 #. Custom field definition
@@ -979,37 +1068,38 @@ msgstr ""
 #. Name of a DocType
 #. Label of a Link in the Paperless NGX Workspace
 #. Label of a shortcut in the Paperless NGX Workspace
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:231
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json:28
 msgid "SVAN Paperless Settings"
 msgstr ""
 
 #: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.py:416
+#, python-brace-format
 msgid "SVAN Paperless Settings are incompletely configured. Missing fields: {0}"
 msgstr ""
 
 #. Name of a DocType
 #. Label of a Link in the Paperless NGX Workspace
 #. Label of a shortcut in the Paperless NGX Workspace
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json:101
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json:96
 msgid "SVAN Paperless Sync Log"
 msgstr ""
 
 #. Name of a DocType
 #. Label of a Link in the Paperless NGX Workspace
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json:56
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json:57
 msgid "SVAN Paperless Tag Mapping"
 msgstr ""
 
 #. Name of a DocType
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.json:61
 msgid "SVAN Paperless Whitelisted DocType"
 msgstr ""
 
 #. Name of a DocType
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_file_type/svan_paperless_whitelisted_file_type.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_file_type/svan_paperless_whitelisted_file_type.json:26
 msgid "SVAN Paperless Whitelisted File Type"
 msgstr ""
 
@@ -1020,7 +1110,7 @@ msgstr ""
 
 #. Label of the laufzeit_section (Section Break) field in DocType 'SVAN
 #. Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:157
 msgid "Scheduled Job Settings"
 msgstr ""
 
@@ -1031,36 +1121,37 @@ msgstr ""
 #. Label of a Sidebar Item
 #. Label of a Card Break in the Paperless NGX Workspace
 #. Label of a Workspace Sidebar Item
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/sidebar/paperless_ngx/paperless_ngx.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json
-#: svan_paperless_bridge/workspace_sidebar/paperless_ngx.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/sidebar/paperless_ngx/paperless_ngx.json:15
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/workspace/paperless_ngx/paperless_ngx.json:19
+#: svan_paperless_bridge/workspace_sidebar/paperless_ngx.json:15
 msgid "Settings"
 msgstr ""
 
-#: svan_paperless_bridge/public/js/file_duplicates.js:63
+#: svan_paperless_bridge/public/js/file_duplicates.js:60
 msgid "Show All"
 msgstr ""
 
 #. Custom field definition
 #. Label of the source (Data) field in DocType 'SVAN Paperless Sync Log'
 #: svan_paperless_bridge/custom_fields.py:100
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json:48
 msgid "Source"
 msgstr ""
 
 #. Label of the source_doctype (Link) field in DocType 'SVAN Paperless Custom
 #. Field Source'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_source/svan_paperless_custom_field_source.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_source/svan_paperless_custom_field_source.json:17
 msgid "Source DocType"
 msgstr ""
 
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.py:75
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.py:76
+#, python-brace-format
 msgid "Source DocType {0} is listed more than once - only one source field per DocType is allowed."
 msgstr ""
 
 #. Label of the source_fieldname (Autocomplete) field in DocType 'SVAN
 #. Paperless Custom Field Source'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_source/svan_paperless_custom_field_source.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_source/svan_paperless_custom_field_source.json:26
 msgid "Source Fieldname"
 msgstr ""
 
@@ -1068,24 +1159,24 @@ msgstr ""
 #. Paperless Custom Field Mapping'
 #. Label of the field_sources (Table) field in DocType 'SVAN Paperless Custom
 #. Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:71
 msgid "Source Fields"
 msgstr ""
 
 #. Label of the field_sources_count (Int) field in DocType 'SVAN Paperless
 #. Custom Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:50
 msgid "Source Fields (Count)"
 msgstr ""
 
 #. Description of the 'Context' (JSON) field in DocType 'SVAN Paperless Sync
 #. Log'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json:88
 msgid "State of the file, its business document and the mapping when the entry was written."
 msgstr ""
 
 #. Label of the status (Select) field in DocType 'SVAN Paperless Import'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json:35
 msgid "Status"
 msgstr ""
 
@@ -1100,7 +1191,7 @@ msgstr ""
 
 #. Label of the sync_config_version (Int) field in DocType 'SVAN Paperless
 #. Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:103
 msgid "Sync Config Version"
 msgstr ""
 
@@ -1111,14 +1202,19 @@ msgstr ""
 
 #. Label of a Sidebar Item
 #. Label of a Workspace Sidebar Item
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/sidebar/paperless_ngx/paperless_ngx.json
-#: svan_paperless_bridge/workspace_sidebar/paperless_ngx.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/sidebar/paperless_ngx/paperless_ngx.json:105
+#: svan_paperless_bridge/workspace_sidebar/paperless_ngx.json:81
 msgid "Sync Log"
 msgstr ""
 
 #. Custom field definition
 #: svan_paperless_bridge/custom_fields.py:63
 msgid "Sync Status"
+msgstr ""
+
+#. Custom field definition
+#: svan_paperless_bridge/custom_fields.py:171
+msgid "Synced Business Tags"
 msgstr ""
 
 #. Custom field definition
@@ -1137,28 +1233,32 @@ msgid "Synced Version Label"
 msgstr ""
 
 #. Name of a role
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_file_type/svan_paperless_file_type.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json:75
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:96
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_file_type/svan_paperless_file_type.json:45
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json:106
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:241
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json:111
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json:66
 msgid "System Manager"
 msgstr ""
 
 #. Label of a Sidebar Item
 #. Label of a Workspace Sidebar Item
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/sidebar/paperless_ngx/paperless_ngx.json
-#: svan_paperless_bridge/workspace_sidebar/paperless_ngx.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/sidebar/paperless_ngx/paperless_ngx.json:60
+#: svan_paperless_bridge/workspace_sidebar/paperless_ngx.json:48
 msgid "Tags"
+msgstr ""
+
+#: svan_paperless_bridge/attachment_removal.py:63
+msgid "The attachments have changed in the meantime. Nothing was deleted. Please try again."
 msgstr ""
 
 #: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.js:102
 msgid "The comparison has been started in the background."
 msgstr ""
 
-#: svan_paperless_bridge/preview.py:110
+#: svan_paperless_bridge/preview.py:132
 msgid "The document could not be loaded from Paperless NGX."
 msgstr ""
 
@@ -1170,19 +1270,27 @@ msgstr ""
 msgid "The metadata update has been started in the background."
 msgstr ""
 
-#: svan_paperless_bridge/paperless_delete.py:274
+#: svan_paperless_bridge/paperless_delete.py:278
+#, python-brace-format
 msgid "The original local content of file '{0}' could not be restored from Paperless NGX - deletion is blocked for now."
 msgstr ""
 
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.py:134
+#: svan_paperless_bridge/file_list_delete.py:124
+msgid "The other files were deleted."
+msgstr ""
+
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_whitelisted_doctype/svan_paperless_whitelisted_doctype.py:135
+#, python-brace-format
 msgid "The party type of the dynamic link '{0}' on '{1}' is defined by '{2}', which is neither a link to DocType nor a selection field."
 msgstr ""
 
 #: svan_paperless_bridge/public/js/reference_change_confirm.js:38
+#, python-brace-format
 msgid "The reference for the import has no source field for: {0}. New files of these DocTypes are not transferred to Paperless NGX until it has one."
 msgstr ""
 
 #: svan_paperless_bridge/public/js/reference_change_confirm.js:46
+#, python-brace-format
 msgid "The reference values of {0} linked file(s) are transferred to Paperless NGX again with their next metadata update (button 'Update Metadata Now'). Until then they are neither moved nor detached."
 msgstr ""
 
@@ -1190,15 +1298,19 @@ msgstr ""
 msgid "The transfer has been started in the background."
 msgstr ""
 
-#: svan_paperless_bridge/webhook_sync.py:155
+#: svan_paperless_bridge/webhook_sync.py:154
 msgid "The webhook is not set up (no secret configured)."
 msgstr ""
 
-#: svan_paperless_bridge/preview.py:122
+#: svan_paperless_bridge/attachment_removal.py:131
+msgid "These attachments cannot be removed together. Nothing was deleted."
+msgstr ""
+
+#: svan_paperless_bridge/preview.py:136
 msgid "This document no longer exists in Paperless NGX."
 msgstr ""
 
-#: svan_paperless_bridge/preview.py:80
+#: svan_paperless_bridge/preview.py:102
 msgid "This file is not linked to Paperless NGX."
 msgstr ""
 
@@ -1207,7 +1319,7 @@ msgid "This irreversibly deletes the physical files of all successfully synced f
 msgstr ""
 
 #. Label of the title (Data) field in DocType 'SVAN Paperless Sync Log'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json:70
 msgid "Title"
 msgstr ""
 
@@ -1221,6 +1333,7 @@ msgid "UUID"
 msgstr ""
 
 #: svan_paperless_bridge/reference_config.py:130
+#, python-brace-format
 msgid "Unsupported DocType {0}."
 msgstr ""
 
@@ -1230,7 +1343,7 @@ msgstr ""
 
 #. Description of the 'Paperless Custom Field Name' (Data) field in DocType
 #. 'SVAN Paperless Custom Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:28
 msgid "Used as the name when the custom field is created automatically. Must be unique - two mapping rows with the same name would collide on the same custom field."
 msgstr ""
 
@@ -1241,37 +1354,39 @@ msgstr ""
 
 #. Option for the 'Log Type' (Select) field in DocType 'SVAN Paperless Sync
 #. Log'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_sync_log/svan_paperless_sync_log.json:36
 msgid "Warn"
 msgstr ""
 
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.py:173
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.py:174
+#, python-brace-format
 msgid "Warning: Frappe forcibly terminates the scheduled job after 300 seconds. 'Maximum Runtime (Seconds)' should stay well below that (currently: {0}s)."
 msgstr ""
 
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.py:364
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.py:365
 msgid "Warning: the API token does not belong to an unrestricted (superuser) account in Paperless NGX. For reliable deletion this service token MUST have unrestricted access to ALL documents - otherwise a document that still exists but is invisible to this token may wrongly be treated as already deleted."
 msgstr ""
 
 #: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.py:215
+#, python-brace-format
 msgid "Warning: the correspondent ID has changed (was: {0}, now: {1})."
 msgstr ""
 
 #. Label of the webhook_secret (Data) field in DocType 'SVAN Paperless
 #. Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:151
 msgid "Webhook Secret"
 msgstr ""
 
 #. Description of the 'Last Synced' (Datetime) field in DocType 'SVAN Paperless
 #. Custom Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:62
 msgid "When the Paperless NGX custom field ID was last created or filled in automatically."
 msgstr ""
 
 #. Description of the 'Enforce Paperless NGX Document Permissions On Preview'
 #. (Check) field in DocType 'SVAN Paperless Settings'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.json:137
 msgid "When the internal preview route is called for a private file, additionally checks whether the user has access according to Paperless NGX's own document permissions. This requires the user to have a personal API token (section \"SVAN Paperless NGX\" in their user account). If the token is missing or access is denied, the preview is refused. When disabled, only Frappe's own File permissions apply; non-private files are always exempt."
 msgstr ""
 
@@ -1279,22 +1394,28 @@ msgstr ""
 #. Correspondent Mapping'
 #. Description of the 'Last Synced' (Datetime) field in DocType 'SVAN Paperless
 #. Tag Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_correspondent_mapping/svan_paperless_correspondent_mapping.json:53
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_tag_mapping/svan_paperless_tag_mapping.json:44
 msgid "When this mapping was last created or confirmed during a file upload."
 msgstr ""
 
 #. Description of the 'File Extension' (Data) field in DocType 'SVAN Paperless
 #. File Type'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_file_type/svan_paperless_file_type.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_file_type/svan_paperless_file_type.json:14
 msgid "Without a leading dot, e.g. \"EXE\" (converted to upper case on save so it matches the extension Frappe determines internally)."
 msgstr ""
 
-#: svan_paperless_bridge/paperless_delete.py:435
+#: svan_paperless_bridge/paperless_delete.py:450
+#, python-brace-format
 msgid "You are not allowed to delete this document in Paperless NGX - deletion of file '{0}' is blocked."
 msgstr ""
 
-#: svan_paperless_bridge/preview.py:86
+#: svan_paperless_bridge/file_content.py:140
+#, python-brace-format
+msgid "You do not have permission for the Paperless NGX document of {0}, so it cannot be exported or sent."
+msgstr ""
+
+#: svan_paperless_bridge/preview.py:108
 msgid "You do not have permission for this document, or the document no longer exists."
 msgstr ""
 
@@ -1303,87 +1424,123 @@ msgid "You do not have permission for this document."
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'SVAN Paperless Import'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json:36
 msgid "ambiguous"
 msgstr ""
 
 #. Option for the 'Data Type' (Select) field in DocType 'SVAN Paperless Custom
 #. Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:42
 msgid "boolean"
 msgstr ""
 
 #. Option for the 'Data Type' (Select) field in DocType 'SVAN Paperless Custom
 #. Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:42
 msgid "date"
 msgstr ""
 
-#: svan_paperless_bridge/webhook_sync.py:666
+#: svan_paperless_bridge/webhook_sync.py:557
 msgid "document_id is missing."
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'SVAN Paperless Import'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json:36
 msgid "failed"
 msgstr ""
 
 #. Option for the 'Data Type' (Select) field in DocType 'SVAN Paperless Custom
 #. Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:42
 msgid "float"
 msgstr ""
 
+#: svan_paperless_bridge/original_question.py:61
+#, python-brace-format
+msgid "here ({0})"
+msgstr ""
+
 #. Option for the 'Status' (Select) field in DocType 'SVAN Paperless Import'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json:36
 msgid "imported"
 msgstr ""
 
 #. Option for the 'Data Type' (Select) field in DocType 'SVAN Paperless Custom
 #. Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:42
 msgid "integer"
 msgstr ""
 
 #. Option for the 'Data Type' (Select) field in DocType 'SVAN Paperless Custom
 #. Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:42
 msgid "longtext"
 msgstr ""
 
 #. Option for the 'Data Type' (Select) field in DocType 'SVAN Paperless Custom
 #. Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:42
 msgid "monetary"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'SVAN Paperless Import'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json:36
 msgid "not_found"
 msgstr ""
 
+#: svan_paperless_bridge/attachment_removal.py:159
+msgid "nothing"
+msgstr ""
+
 #. Option for the 'Status' (Select) field in DocType 'SVAN Paperless Import'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_import/svan_paperless_import.json:36
 msgid "pending"
 msgstr ""
 
 #. Option for the 'Data Type' (Select) field in DocType 'SVAN Paperless Custom
 #. Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:42
 msgid "string"
 msgstr ""
 
 #. Option for the 'Data Type' (Select) field in DocType 'SVAN Paperless Custom
 #. Field Mapping'
-#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json
+#: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_custom_field_mapping/svan_paperless_custom_field_mapping.json:42
 msgid "url"
 msgstr ""
 
+#: svan_paperless_bridge/attachment_removal.py:227
+#, python-brace-format
+msgid "{0} (original)"
+msgstr ""
+
+#: svan_paperless_bridge/attachment_removal.py:227
+#, python-brace-format
+msgid "{0} (version)"
+msgstr ""
+
+#: svan_paperless_bridge/original_question.py:66
+#, python-brace-format
+msgid "{0} and {1} more"
+msgstr ""
+
 #: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.js:158
+#, python-brace-format
 msgid "{0} file(s) reset."
 msgstr ""
 
 #: svan_paperless_bridge/svan_paperless_ngx_bridge/doctype/svan_paperless_settings/svan_paperless_settings.js:138
+#, python-brace-format
 msgid "{0} import(s) reset."
+msgstr ""
+
+#: svan_paperless_bridge/file_content.py:162
+#, python-brace-format
+msgid "{0} is not linked to Paperless NGX."
+msgstr ""
+
+#: svan_paperless_bridge/file_content.py:116
+#, python-brace-format
+msgid "{0} no longer exists in Paperless NGX."
 msgstr ""
 

@@ -2,7 +2,7 @@
 # License: gpl-3.0
 
 import re
-from urllib.parse import quote
+from urllib.parse import parse_qs, quote, urlparse
 
 import frappe
 import requests
@@ -41,6 +41,28 @@ def is_preview_url(file_url):
 	physical content has already been offloaded.
 	"""
 	return bool(file_url) and file_url.startswith(f"/api/method/{PREVIEW_METHOD_PATH}")
+
+
+def file_name_in_preview_url(file_url):
+	"""The File the preview route serves; a copied File (amend, email attachment)
+	keeps its original's route.
+	"""
+	return parse_qs(urlparse(file_url).query).get("file_name", [None])[0]
+
+
+def mark_document_gone(file_doc, settings, source, details):
+	"""HTTP 404 on a content download: the service token is unrestricted, so the
+	document really no longer exists (see stream()).
+	"""
+	file_doc.db_set("svan_paperless_sync_status", "broken", update_modified=False)
+	log_sync_event(
+		file_doc.name,
+		settings,
+		"Warn",
+		source,
+		title="Response: HTTP 404 - document no longer exists, marked as 'broken'",
+		details=details,
+	)
 
 
 @frappe.whitelist()
@@ -110,15 +132,7 @@ def stream(file_name):
 		frappe.throw(_("The document could not be loaded from Paperless NGX."))
 
 	if response.status_code == 404:
-		file_doc.db_set("svan_paperless_sync_status", "broken", update_modified=False)
-		log_sync_event(
-			file_name,
-			settings,
-			"Warn",
-			"preview.stream",
-			title="Response: HTTP 404 - document no longer exists, marked as 'broken'",
-			details=response.text,
-		)
+		mark_document_gone(file_doc, settings, "preview.stream", response.text)
 		frappe.throw(_("This document no longer exists in Paperless NGX."))
 
 	if response.status_code != 200:
