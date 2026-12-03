@@ -14,6 +14,7 @@ the reference has no source on are never touched (see reference_config.py).
 
 import frappe
 
+from svan_paperless_bridge.business_tags import BASELINE_FIELD, baseline_value, reconcile_logged
 from svan_paperless_bridge.import_rules import find_business_documents
 from svan_paperless_bridge.paperless_delete import keeping_paperless_documents
 from svan_paperless_bridge.paperless_sync import OUTCOME_OK, push_metadata_update
@@ -78,13 +79,21 @@ def _settled(files):
 
 def _move(files, previous, target, document, settings):
 	"""Attach all files of the document to target and push target's metadata, so
-	nothing of the previous business document remains in Paperless NGX.
+	nothing of the previous business document remains in Paperless NGX. The
+	document keeps its tags: both business documents are reconciled.
 	"""
+	target_baseline = baseline_value(*target)
 	for f in files:
 		file_doc = frappe.get_doc("File", f.name)
 		file_doc.add_comment_in_reference_doc("Attachment Removed", file_doc.file_name)
 		file_doc.db_set(
-			{"attached_to_doctype": target[0], "attached_to_name": target[1]}, update_modified=False
+			# The target's baseline; without one, all its tags go to the moved document.
+			{
+				"attached_to_doctype": target[0],
+				"attached_to_name": target[1],
+				BASELINE_FIELD: target_baseline,
+			},
+			update_modified=False,
 		)
 		file_doc.create_attachment_record()
 		log_sync_event(
@@ -109,6 +118,8 @@ def _move(files, previous, target, document, settings):
 			update_modified=False,
 		)
 	frappe.db.commit()
+	for business_record in (target, previous):
+		reconcile_logged(*business_record, settings, files[0].name)
 
 
 def _detach(files, previous, reason, document, settings):

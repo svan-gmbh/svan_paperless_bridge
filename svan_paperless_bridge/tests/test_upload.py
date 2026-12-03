@@ -135,11 +135,18 @@ class TestUpload(PaperlessTestCase):
 	def test_stale_tag_id_is_repaired_and_upload_retried(self):
 		invoice = self.make_invoice()
 		invoice.add_tag(self.name("Archive"))
-		self.synced_file(invoice)
-		self.paperless.delete("tags", self.paperless.find("tags", self.name("Archive"))["id"])
+		stale_id = self.paperless.create("tags", self.name("Archive"))
+		frappe.get_doc(
+			{
+				"doctype": "SVAN Paperless Tag Mapping",
+				"frappe_tag": self.name("Archive"),
+				"paperless_tag_id": stale_id,
+			}
+		).insert()
+		self.paperless.delete("tags", stale_id)
 
-		# Another name: the same one would become a version, which sends no metadata.
-		file_doc = self.synced_file(invoice, file_name="second.pdf")
+		# The first document gets all tags of the invoice, the stale one too.
+		file_doc = self.synced_file(invoice)
 
 		tag_names = [self.entity_name("tags", t) for t in self.document_of(file_doc)["tags"]]
 		self.assertIn(self.name("Archive"), tag_names)

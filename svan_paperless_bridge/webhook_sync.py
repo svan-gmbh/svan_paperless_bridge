@@ -22,8 +22,9 @@ Sequence per call:
    (a document belongs to one File), several only for files that already shared
    a document before that rule. Several files pointing at the same business
    document are deduplicated to ONE business document - each business document is
-   updated only once. A business document whose file still waits for a metadata
-   push (svan_paperless_needs_update) is skipped: ERPNext wins.
+   updated only once. Its tags are reconciled first; correspondent and custom
+   fields are skipped while its file still waits for a metadata push
+   (svan_paperless_needs_update): ERPNext wins.
 2. The full current document state is loaded from Paperless NGX ONCE via GET
    (not from the webhook body itself - which deliberately carries only the
    document ID, so it cannot be stale). Files whose version it no longer has are
@@ -32,9 +33,10 @@ Sequence per call:
    file names taken over (name_sync.py); unless the files moved, it is applied to
    every affected business document (_apply_document_to_business_record()).
 
-Tags and custom field values are synced genuinely both ways (adding, changing
-AND removing), but PER tag/custom field mapping row only if "Bidirectional" is
-enabled there. For a link field as a custom field target it is switched off
+Tags are reconciled per business document (business_tags.py): its tags are the
+union of the tags of its documents. Custom field values are synced genuinely both
+ways (adding, changing AND removing), but PER mapping row only if "Bidirectional"
+is enabled there. For a link field as a custom field target it is switched off
 categorically on save (see
 svan_paperless_custom_field_mapping.disable_bidirectional_for_link_targets())
 - a master record potentially shared by several documents must never be renamed
@@ -72,6 +74,7 @@ from frappe import _
 from frappe.model import no_value_fields
 from frappe.utils.data import cast
 
+from svan_paperless_bridge.business_tags import reconcile_logged
 from svan_paperless_bridge.correspondent_sync import (
 	ensure_party_for_paperless_correspondent,
 	get_party_field,
@@ -80,10 +83,16 @@ from svan_paperless_bridge.correspondent_sync import (
 from svan_paperless_bridge.name_sync import apply_paperless_names
 from svan_paperless_bridge.paperless_compare import delete_files_of_deleted_versions
 from svan_paperless_bridge.paperless_import import import_unlinked_document, relink_linked_document
-from svan_paperless_bridge.tag_sync import ensure_frappe_tag_for_paperless_id
+from svan_paperless_bridge.paperless_user import saving_for_paperless
 from svan_paperless_bridge.utils.sync_log import log_sync_event
 from svan_paperless_bridge.utils.whitelist import whitelisted_filter
 from svan_paperless_bridge.version_import import import_new_versions
+from svan_paperless_bridge.webhook_rejections import (
+	MISSING_SECRET,
+	NOT_CONFIGURED,
+	WRONG_SECRET,
+	log_rejection,
+)
 
 WEBHOOK_SECRET_HEADER = "Webhook-Secret"
 
@@ -129,45 +138,24 @@ def _verify_webhook_secret(settings):
 	Manager, as this call never comes from a logged-in Frappe user.
 	hmac.compare_digest() instead of "==" for a constant-time comparison.
 
-	Both rejection cases are logged as "Warn" in the sync log BEFORE the
-	frappe.throw() (through log_sync_event(), ignore_permissions=True - still
-	running as "Guest", as this check happens BEFORE the elevation to Administrator
-	in receive_update()) - the secret value actually received is deliberately NEVER
-	logged (not even on a mismatch), so that a secret that was intercepted or
-	guessed is not stored in plain text in the sync log. Each with an explicit
-	frappe.db.commit() right after the logging: Frappe automatically rolls back the
-	current transaction when an exception is passed through to the end of the
-	request unhandled - without that commit the log entry would have disappeared
-	again through the frappe.throw() immediately following it (reproduced live:
-	without the commit, the sync log stayed empty for a rejected call).
+	Both rejection cases are counted in the sync log BEFORE the frappe.throw(), at
+	most one "Warn" entry per minute and reason (webhook_rejections.log_rejection(),
+	still running as "Guest", as this check happens BEFORE the elevation to
+	Administrator in receive_update()): the route needs no login, so a flood of
+	calls must not fill the log. The secret value actually received is deliberately
+	NEVER logged (not even on a mismatch), so that a secret that was intercepted or
+	guessed is not stored in plain text in the sync log. log_rejection() commits:
+	Frappe rolls back the current transaction when an exception reaches the end of
+	the request, and the entry would disappear again through the frappe.throw().
 	"""
 	expected = settings.webhook_secret
 	if not expected:
-		log_sync_event(
-			None,
-			settings,
-			"Warn",
-			"webhook_sync.receive_update",
-			title="Webhook rejected - no secret configured in ERPNext",
-			details='SVAN Paperless Settings.webhook_secret is empty - see the "Generate Secret" button.',
-		)
-		frappe.db.commit()
+		log_rejection(settings, NOT_CONFIGURED)
 		frappe.throw(_("The webhook is not set up (no secret configured)."), frappe.PermissionError)
 
 	received = frappe.get_request_header(WEBHOOK_SECRET_HEADER) or ""
 	if not hmac.compare_digest(received, expected):
-		log_sync_event(
-			None,
-			settings,
-			"Warn",
-			"webhook_sync.receive_update",
-			title="Webhook rejected - wrong or missing secret",
-			details=(
-				f'Header "{WEBHOOK_SECRET_HEADER}" was '
-				+ ("set but did not match." if received else "not set.")
-			),
-		)
-		frappe.db.commit()
+		log_rejection(settings, WRONG_SECRET if received else MISSING_SECRET)
 		frappe.throw(_("Invalid webhook secret."), frappe.PermissionError)
 
 
@@ -253,101 +241,6 @@ def _resolve_business_record(file_name):
 	if not frappe.db.exists(attached_to_doctype, attached_to_name):
 		return None, None
 	return attached_to_doctype, attached_to_name
-
-
-def _apply_tags(business_doctype, business_name, paperless_tag_ids, settings, log_file_name):
-	"""Two-way sync (adding + removing) of a business document's tags against the
-	current tag set of the Paperless NGX document - PER tag only if its "SVAN
-	Paperless Tag Mapping" row has "Bidirectional" enabled (a missing row is created
-	automatically, default 1, see tag_sync.ensure_frappe_tag_for_paperless_id()). A
-	tag set on the business document WITHOUT a (still) existing mapping row is left
-	untouched when removing - without a Paperless counterpart there is no way to tell
-	whether it was removed there deliberately or was never mapped.
-
-	frappe.flags.svan_paperless_applying_webhook_update is set around
-	add_tag()/remove_tag() so that change_watch._flag_business_record() ignores the
-	hooks triggered by them (see the comment there) - otherwise the change just
-	taken over from Paperless NGX would immediately be flagged for a metadata update
-	back to Paperless NGX.
-
-	Returns (attempted, succeeded) - attempted=True if at least one tag was supposed
-	to be added/removed, succeeded=True if at least one of those actually worked.
-	_apply_document_to_business_record() uses this to word the final summary log
-	entry correctly (see the docstring there).
-	"""
-	paperless_tag_ids = set(paperless_tag_ids or [])
-
-	frappe_tags_to_add = set()
-	for paperless_tag_id in paperless_tag_ids:
-		tag_name = ensure_frappe_tag_for_paperless_id(log_file_name, paperless_tag_id, settings)
-		if tag_name:
-			frappe_tags_to_add.add(tag_name)
-
-	current_tags = frappe.get_all(
-		"Tag Link",
-		filters={"document_type": business_doctype, "document_name": business_name},
-		pluck="tag",
-	)
-
-	mapping_by_tag = {}
-	if current_tags:
-		mapping_by_tag = {
-			row.frappe_tag: row
-			for row in frappe.get_all(
-				"SVAN Paperless Tag Mapping",
-				filters={"frappe_tag": ["in", current_tags]},
-				fields=["frappe_tag", "paperless_tag_id", "bidirectional"],
-			)
-		}
-
-	tags_to_remove = [
-		tag
-		for tag in current_tags
-		if (mapping := mapping_by_tag.get(tag))
-		and mapping.bidirectional
-		and mapping.paperless_tag_id not in paperless_tag_ids
-	]
-	tags_to_add = [tag for tag in frappe_tags_to_add if tag not in current_tags]
-
-	if not tags_to_add and not tags_to_remove:
-		return False, False
-
-	succeeded = False
-	frappe.flags.svan_paperless_applying_webhook_update = True
-	try:
-		doc = frappe.get_doc(business_doctype, business_name)
-		# Each tag in its own try/except: a transient deadlock in add_tag()/remove_tag() would
-		# otherwise abort the whole sync back for this business document.
-		for tag in tags_to_add:
-			try:
-				doc.add_tag(tag)
-				succeeded = True
-			except Exception:
-				log_sync_event(
-					log_file_name,
-					settings,
-					"Warn",
-					"webhook_sync._apply_tags",
-					title=f'Tag "{tag}" could not be added',
-					details=f"{business_doctype} {business_name}\n\n{frappe.get_traceback()}",
-				)
-		for tag in tags_to_remove:
-			try:
-				doc.remove_tag(tag)
-				succeeded = True
-			except Exception:
-				log_sync_event(
-					log_file_name,
-					settings,
-					"Warn",
-					"webhook_sync._apply_tags",
-					title=f'Tag "{tag}" could not be removed',
-					details=f"{business_doctype} {business_name}\n\n{frappe.get_traceback()}",
-				)
-	finally:
-		frappe.flags.svan_paperless_applying_webhook_update = False
-
-	return True, succeeded
 
 
 def _resolve_party_swap_change(
@@ -521,7 +414,9 @@ def _apply_field_change(business_doctype, business_name, fieldname, value, setti
 			try:
 				doc = frappe.get_doc(business_doctype, business_name)
 				doc.set(fieldname, value)
-				doc.save(ignore_permissions=True)
+				# The history shows "Paperless NGX"; "In Words" etc. follow its language.
+				with saving_for_paperless(doc, settings, log_file_name):
+					doc.save(ignore_permissions=True)
 			except Exception:
 				if attempt == MAX_SAVE_ATTEMPTS:
 					log_sync_event(
@@ -554,8 +449,8 @@ def _apply_document_to_business_record(business_doctype, business_name, document
 	business document (where every single field change fails with "Cannot edit
 	cancelled document", see the preceding "Warn" entries from
 	_apply_field_change()) although literally NOTHING was applied:
-	1. changes_attempted=False (nothing to do - tags/correspondent/custom fields
-	   already up to date): no log entry - a webhook call without any effect on this
+	1. changes_attempted=False (nothing to do - correspondent/custom fields already
+	   up to date; tags are reconciled before, see business_tags.py): no log entry - a webhook call without any effect on this
 	   business document is not an event worth reporting (the individual resolvers
 	   log nothing for "no change needed" anyway).
 	2. changes_succeeded=True (at least ONE change actually applied): "Changes from
@@ -566,11 +461,7 @@ def _apply_document_to_business_record(business_doctype, business_name, document
 	   wording - the concrete failures are already in the sync log as "Warn" entries
 	   immediately before it.
 	"""
-	tags_attempted, tags_succeeded = _apply_tags(
-		business_doctype, business_name, document.get("tags") or [], settings, log_file_name
-	)
-	changes_attempted = tags_attempted
-	changes_succeeded = tags_succeeded
+	changes_attempted = changes_succeeded = False
 
 	swap_change = _resolve_party_swap_change(
 		business_doctype, business_name, document.get("correspondent"), settings, log_file_name
@@ -715,6 +606,12 @@ def receive_update(document_id=None, **kwargs):
 		if frappe.db.get_value("File", file_name, "svan_paperless_needs_update"):
 			pending_update.add((business_doctype, business_name))
 
+	# Tags also while an update from ERPNext is pending: the reconciliation hands ERPNext's
+	# changes to the documents before it takes over theirs.
+	for (business_doctype, business_name), log_file_name in business_records.items():
+		reconcile_logged(business_doctype, business_name, settings, log_file_name)
+		frappe.db.commit()
+
 	# ERPNext wins: Paperless NGX still shows the state before the pending push, applying it
 	# would undo the change in ERPNext (or clear a mandatory party, as after an import).
 	for business_doctype, business_name in pending_update:
@@ -729,9 +626,6 @@ def receive_update(document_id=None, **kwargs):
 				f"Paperless NGX document ID: {document_id}"
 			),
 		)
-
-	if not business_records:
-		return
 
 	for (business_doctype, business_name), log_file_name in business_records.items():
 		try:

@@ -109,7 +109,7 @@ def get_paperless_document_type_id_for_document(file_name, attached_to_doctype, 
 	Returns None if the DocType is no longer whitelisted, the row has no
 	paperless_document_type_name (yet), or creating it fails - a missing document
 	type must never prevent a file upload, analogous to
-	tag_sync.get_paperless_tag_ids_for_document().
+	business_tags.business_tag_ids().
 	"""
 	if not attached_to_doctype:
 		return None

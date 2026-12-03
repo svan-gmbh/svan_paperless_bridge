@@ -166,6 +166,20 @@ def get_custom_fields():
 					"Label of this file's version in Paperless NGX at the last match."
 				),
 			},
+			{
+				"fieldname": "svan_paperless_synced_business_tags",
+				"label": "Synced Business Tags",
+				"fieldtype": "Small Text",
+				"insert_after": "svan_paperless_synced_label",
+				"hidden": 1,
+				"read_only": 1,
+				"no_copy": 1,
+				"description": (
+					"SVAN Paperless NGX Bridge: "
+					"Paperless NGX tag IDs of the business document at the last tag reconciliation "
+					"(JSON list); empty until the first one."
+				),
+			},
 		],
 		USER_DOCTYPE: [
 			{

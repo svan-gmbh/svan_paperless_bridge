@@ -10,6 +10,7 @@ import frappe
 import requests
 
 from svan_paperless_bridge.amend_copy import RETRY, prepare_amend_copy_for_upload
+from svan_paperless_bridge.business_tags import forget_tag, reconcile_logged, upload_tag_ids
 from svan_paperless_bridge.correspondent_sync import (
 	fetch_paperless_correspondents,
 	get_configured_party_fieldname,
@@ -49,7 +50,6 @@ from svan_paperless_bridge.svan_paperless_ngx_bridge.doctype.svan_paperless_sett
 )
 from svan_paperless_bridge.tag_sync import (
 	fetch_paperless_tags,
-	get_paperless_tag_ids_for_document,
 	rename_frappe_tag_from_paperless,
 	repair_stale_tag_id,
 )
@@ -93,6 +93,13 @@ TIME_CHECK_SAFETY_MARGIN_SECONDS = 1
 IMMEDIATE_SYNC_TIMEOUT_SECONDS = 5
 
 # Shows in the sync log whether an attempt came from the scheduled job or right after insert.
+# A request that got no answer at all: Paperless NGX is down or hangs. The run stops at
+# the first one instead of waiting out the timeout of every further request.
+NO_ANSWER = (requests.ConnectionError, requests.Timeout)
+# query_uuid(): reserved, but Paperless NGX did not answer; the file is "pending" again.
+NOT_ANSWERING = "not answering"
+TRANSFER_SAVEPOINT = "svan_paperless_transfer"
+
 SYNC_ORIGIN_CRON = "Scheduled job"
 SYNC_ORIGIN_IMMEDIATE = "Immediate attempt on creation"
 
@@ -258,6 +265,8 @@ def _documents_of_pending_uploads(file_doc, settings):
 			)
 			response.raise_for_status()
 			tasks = response.json().get("results", [])
+		except NO_ANSWER:
+			raise
 		except Exception:
 			log_sync_event(
 				file_doc.name,
@@ -281,7 +290,8 @@ def find_paperless_document_ids_by_checksum(checksum, settings):
 	Paperless NGX 3+ stores duplicates, so there can be several hits.
 
 	Returns a list of document IDs, empty on no match or on any error - a failure
-	here must never prevent the upload, hence only "Warn" rather than "Error".
+	here must never prevent the upload, hence only "Warn" rather than "Error". Only a
+	request without answer (NO_ANSWER) is raised: then the upload would not get one either.
 	"""
 	token = settings.get_password("api_token", raise_exception=False)
 	url = settings.api_url.rstrip("/") + "/documents/"
@@ -295,6 +305,8 @@ def find_paperless_document_ids_by_checksum(checksum, settings):
 			timeout=settings.api_call_timeout or 30,
 			verify=True,
 		)
+	except NO_ANSWER:
+		raise
 	except Exception:
 		log_sync_event(
 			None,
@@ -333,7 +345,7 @@ def find_paperless_document_ids_by_checksum(checksum, settings):
 	return [result["id"] for result in results]
 
 
-def _resolve_upload_metadata(file_name, file_doc, settings):
+def _resolve_upload_metadata(file_name, file_doc, settings, with_tags=True):
 	"""Determine tags/correspondent/document type/custom field values for the
 	upload or metadata update of a file - shared by query_uuid() (the initial
 	upload) and push_metadata_update() (a subsequent update), as both need the same
@@ -342,7 +354,8 @@ def _resolve_upload_metadata(file_name, file_doc, settings):
 	Considers ONLY the values of the business document the file is attached to
 	(file_doc.attached_to_doctype/-name) - metadata DIRECTLY ON THE FILE DOCUMENT
 	ITSELF no longer plays any role in the sync:
-	  - Tags: all tags of the business document.
+	  - Tags (upload only): see business_tags.upload_tag_ids(). An existing
+	    document gets its tags through the tag reconciliation (business_tags.py).
 	  - Correspondent: that of the business document, if it can be determined. If a
 	    party_fieldname is configured for it but currently empty, the correspondent
 	    in Paperless NGX is explicitly CLEARED (None) instead of falling back to the
@@ -356,7 +369,7 @@ def _resolve_upload_metadata(file_name, file_doc, settings):
 	business_doctype = file_doc.attached_to_doctype
 	business_name = file_doc.attached_to_name
 
-	tag_ids = get_paperless_tag_ids_for_document(file_name, business_doctype, business_name, settings)
+	tag_ids = upload_tag_ids(file_doc, settings) if with_tags else []
 
 	correspondent_id = get_paperless_correspondent_id_for_document(
 		file_name, business_doctype, business_name, settings
@@ -393,6 +406,10 @@ def query_uuid(file_name, settings, origin=None):
 	entries of THIS function (including save_uuid() called from it) - the underlying
 	tag/correspondent/document type/custom field subsystems log without an origin
 	note as before.
+
+	Returns True if this call reserved the file, whatever came of the upload, and
+	NOT_ANSWERING if Paperless NGX did not answer a request: the file is "pending"
+	again and the caller stops, as the next request would only wait out its timeout.
 	"""
 	origin = origin or SYNC_ORIGIN_CRON
 
@@ -432,13 +449,67 @@ def query_uuid(file_name, settings, origin=None):
 		return
 
 	if not reserve_file_for_upload(file_name):
-		return
+		return False
 
 	_log(
 		"Info",
 		title="File transfer starting...",
 		details=f"File '{file_doc.file_name}' is being uploaded.",
 	)
+	frappe.db.savepoint(TRANSFER_SAVEPOINT)
+
+	try:
+		_transfer_reserved_file(file_doc, version_of, settings, _log, _release_for_retry, origin)
+	except NO_ANSWER:
+		_log(
+			"Error",
+			title="Paperless NGX does not answer - queued for the next scheduled run",
+			details=frappe.get_traceback(),
+		)
+		_release_for_retry()
+		return NOT_ANSWERING
+	except Exception:
+		_release_after_failure(file_name, _log)
+	return True
+
+
+def _release_after_failure(file_name, _log):
+	"""An unexpected error after the reservation, e.g. a conflict with a concurrent
+	upload: without this the file stayed "syncing" with neither UUID nor document ID,
+	which the poll skips for good. Undo what the transfer wrote, give the reservation
+	back and log in what remains. A conflict (1020, deadlock) has MariaDB roll back the
+	whole transaction, savepoint included; then there is nothing left to undo. Only a
+	reservation nobody got further with is released. The next run takes over a document
+	Paperless NGX already created by its checksum.
+	"""
+	traceback = frappe.get_traceback()
+	try:
+		frappe.db.rollback(save_point=TRANSFER_SAVEPOINT)
+	except Exception:
+		# Gone with the whole transaction (conflict), or released by a commit.
+		pass
+	frappe.db.sql(
+		"""
+		UPDATE `tabFile` SET svan_paperless_sync_status = 'pending'
+		WHERE name = %s AND svan_paperless_sync_status = 'syncing'
+			AND IFNULL(svan_paperless_uuid, '') = '' AND IFNULL(svan_paperless_document_id, '') = ''
+		""",
+		file_name,
+	)
+	_log(
+		"Error",
+		title="Unexpected error during the transfer - queued for the next scheduled run",
+		details=traceback,
+	)
+	frappe.db.commit()
+
+
+def _transfer_reserved_file(file_doc, version_of, settings, _log, _release_for_retry, origin):
+	"""The upload of a file query_uuid() has reserved (version_of: see
+	find_version_target()). Expected failures are handled here; a request without
+	answer (NO_ANSWER) and any unexpected error go back to query_uuid().
+	"""
+	file_name = file_doc.name
 
 	if is_preview_url(file_doc.file_url):
 		if prepare_amend_copy_for_upload(file_doc, settings, _log) == RETRY:
@@ -519,6 +590,8 @@ def query_uuid(file_name, settings, origin=None):
 				timeout=settings.api_call_timeout or 30,
 				verify=True,
 			)
+		except NO_ANSWER:
+			raise
 		except Exception:
 			_log(
 				"Error",
@@ -600,10 +673,31 @@ def query_uuid(file_name, settings, origin=None):
 
 	new_uuid = _accepted_upload_uuid(file_doc, response, settings, _log, _release_for_retry)
 	if new_uuid:
-		_touch_mappings_last_synced(tag_ids, correspondent_id, custom_field_values)
 		# post_document/ ignores a version label.
 		remember_sent_names(file_doc, file_doc.file_name, "")
 		save_uuid(file_name, settings, new_uuid, origin=origin)
+		# Paperless NGX has the document: its UUID must not depend on what follows.
+		frappe.db.commit()
+		_touch_mappings_after_upload(tag_ids, correspondent_id, custom_field_values, _log)
+
+
+def _touch_mappings_after_upload(tag_ids, correspondent_id, custom_field_values, _log):
+	"""In a transaction of its own after the UUID is committed. Concurrent uploads of
+	the same party share these mapping rows; a row read earlier in the transaction and
+	changed by the other upload meanwhile fails with 1020. last_synced is information
+	only, so a conflict is rolled back and logged.
+	"""
+	try:
+		_touch_mappings_last_synced(tag_ids, correspondent_id, custom_field_values)
+		frappe.db.commit()
+	except (frappe.QueryDeadlockError, frappe.QueryTimeoutError):
+		frappe.db.rollback()
+		_log(
+			"Info",
+			title="last_synced of the mappings not updated - concurrent upload",
+			details=frappe.get_traceback(),
+		)
+		frappe.db.commit()
 
 
 def _upload_version(file_doc, document_id, content, settings, log, release, origin):
@@ -622,6 +716,8 @@ def _upload_version(file_doc, document_id, content, settings, log, release, orig
 
 	try:
 		response = post_version(file_doc, document_id, content, settings)
+	except NO_ANSWER:
+		raise
 	except Exception:
 		log(
 			"Error",
@@ -699,7 +795,8 @@ def _take_version(file_doc, document_id, version_id, log):
 
 def _unclaimed_version_with_content(file_doc, document_id, content, settings):
 	"""The ID of a version of document_id with this content that no File holds,
-	otherwise None - also on any error, as an upload costs at most a duplicate version.
+	otherwise None - also on any error but NO_ANSWER, as an upload costs at most a
+	duplicate version.
 	"""
 	try:
 		response = requests.get(
@@ -711,6 +808,8 @@ def _unclaimed_version_with_content(file_doc, document_id, content, settings):
 		)
 		response.raise_for_status()
 		versions = response.json().get("versions") or []
+	except NO_ANSWER:
+		raise
 	except Exception:
 		return None
 
@@ -1155,7 +1254,7 @@ def _settings_configured_for_sync(settings):
 
 	validate_settings() deliberately logs an incomplete configuration as an error,
 	because it is only called once per scheduled run (every 5 minutes).
-	attempt_immediate_sync(), by contrast, runs on EVERY file insert system-wide -
+	wants_immediate_sync(), by contrast, runs on EVERY file insert system-wide -
 	with validate_settings(), a Paperless connection that is not fully set up yet
 	would flood the sync log with one error per file instead of, as usual, one per
 	scheduled run.
@@ -1171,53 +1270,40 @@ def _settings_configured_for_sync(settings):
 
 
 def attempt_immediate_sync(file_name):
-	"""Optimistic first attempt right after a file was created (see
-	file_events.sync_immediately(), hook "after_insert"): tries to upload THIS one
-	file to Paperless NGX immediately with a shortened timeout
-	(IMMEDIATE_SYNC_TIMEOUT_SECONDS) instead of waiting for the next scheduled run
-	(sync_pending_files(), every 5 minutes).
+	"""Background job queued once a new file is committed (see
+	file_events.sync_immediately()): tries to upload THIS one file to Paperless NGX
+	right away with a shortened timeout (IMMEDIATE_SYNC_TIMEOUT_SECONDS) instead of
+	waiting for the next scheduled run (sync_pending_files(), every 5 minutes).
 
-	Purely optimistic and must never prevent the file from being created: every
-	exception is caught, and unlike in the regular scheduled run a file that fails
-	here is NEVER marked as "broken" - it stays (or is reset to) "pending" and is
-	therefore picked up by the next sync_pending_files() run (full timeout, full
-	repair logic) as usual. "Success" is determined by whether query_uuid() set a
-	UUID or (on a checksum match) a document ID directly - regardless of the
-	intermediate status query_uuid() set for it itself (e.g. "broken" for an
-	unsupported file type, or unchanged "syncing" after a network error during the
-	upload).
+	Purely optimistic: every exception is caught, and unlike in the regular scheduled
+	run a file that fails here is NEVER marked as "broken" - it is reset to "pending"
+	and picked up by the next sync_pending_files() run (full timeout, full repair
+	logic) as usual. "Success" is determined by whether query_uuid() set a UUID or
+	(on a checksum match) a document ID directly.
+
+	The scheduled run sees the committed file as well, so this job may race it. It
+	only classifies a file whose status is still empty, leaves the upload to whoever
+	reserves the file (reserve_file_for_upload()), and only resets a reservation it
+	made itself - otherwise a reservation of the scheduled run would be undone and the
+	file uploaded twice.
 	"""
 	try:
 		settings = frappe.get_single("SVAN Paperless Settings")
-		if not _settings_configured_for_sync(settings):
+		if not frappe.db.exists("File", file_name):
+			return
+		if not wants_immediate_sync(frappe.get_doc("File", file_name), settings):
 			return
 
-		whitelisted_doctypes = [row.document_type for row in settings.whitelisted_doctypes]
-		whitelisted_extensions, whitelisted_mimetypes = get_whitelisted_file_types(settings)
-
-		file_doc = frappe.get_doc("File", file_name)
-		if not is_file_sync_eligible(
-			file_doc, whitelisted_doctypes, whitelisted_extensions, whitelisted_mimetypes
-		):
+		if not _classify_as_pending(file_name, settings):
 			return
-
-		frappe.db.set_value(
-			"File",
-			file_name,
-			{
-				"svan_paperless_sync_status": "pending",
-				"svan_paperless_config_version_checked": settings.sync_config_version or 0,
-			},
-			update_modified=False,
-		)
 
 		settings.api_call_timeout = IMMEDIATE_SYNC_TIMEOUT_SECONDS
-		query_uuid(file_name, settings, origin=SYNC_ORIGIN_IMMEDIATE)
+		reserved = query_uuid(file_name, settings, origin=SYNC_ORIGIN_IMMEDIATE)
 
 		progressed = frappe.db.get_value(
 			"File", file_name, ["svan_paperless_uuid", "svan_paperless_document_id"]
 		)
-		if not any(progressed or ()):
+		if reserved and not any(progressed or ()):
 			frappe.db.set_value(
 				"File", file_name, "svan_paperless_sync_status", "pending", update_modified=False
 			)
@@ -1232,10 +1318,46 @@ def attempt_immediate_sync(file_name):
 
 		frappe.db.commit()
 	except Exception:
+		# The Error Log keeps the traceback, the sync log shows the file was not transferred.
+		log_sync_event(
+			file_name,
+			frappe.get_cached_doc("SVAN Paperless Settings"),
+			"Error",
+			"attempt_immediate_sync",
+			title="Immediate attempt on creation failed - the scheduled run retries",
+			details=frappe.get_traceback(),
+		)
+		frappe.db.commit()
 		frappe.log_error(
 			title="svan_paperless_bridge: immediate attempt on creation failed",
 			message=frappe.get_traceback(),
 		)
+
+
+def wants_immediate_sync(file_doc, settings):
+	"""Sync set up, and the file of a whitelisted DocType and file type."""
+	if not _settings_configured_for_sync(settings):
+		return False
+	whitelisted_doctypes = [row.document_type for row in settings.whitelisted_doctypes]
+	whitelisted_extensions, whitelisted_mimetypes = get_whitelisted_file_types(settings)
+	return is_file_sync_eligible(
+		file_doc, whitelisted_doctypes, whitelisted_extensions, whitelisted_mimetypes
+	)
+
+
+def _classify_as_pending(file_name, settings):
+	"""Set an unclassified file to "pending"; True if it is "pending" now, also when the
+	scheduled run classified it first.
+	"""
+	frappe.db.sql(
+		"""
+		UPDATE `tabFile`
+		SET svan_paperless_sync_status = 'pending', svan_paperless_config_version_checked = %s
+		WHERE name = %s AND IFNULL(svan_paperless_sync_status, '') = ''
+		""",
+		(settings.sync_config_version or 0, file_name),
+	)
+	return frappe.db.get_value("File", file_name, "svan_paperless_sync_status") == "pending"
 
 
 def sync_pending_files(enforce_limits=True):
@@ -1327,8 +1449,9 @@ def sync_pending_files(enforce_limits=True):
 				)
 				break
 
+		outcome = None
 		try:
-			query_uuid(file_name, settings)
+			outcome = query_uuid(file_name, settings)
 		except Exception:
 			log_sync_event(
 				file_name,
@@ -1340,6 +1463,17 @@ def sync_pending_files(enforce_limits=True):
 			)
 
 		frappe.db.commit()
+
+		if outcome == NOT_ANSWERING:
+			log_sync_event(
+				None,
+				settings,
+				"Info",
+				"sync_pending_files (CronJob)",
+				title="Paperless NGX does not answer - the scheduled job stops",
+				details="The remaining files stay 'pending' and are processed in the next scheduled run.",
+			)
+			break
 
 
 def push_metadata_update(file_name, settings, previous_doctype=None):
@@ -1463,11 +1597,11 @@ def _patch_document_metadata(file_doc, document_id, settings, source, previous_d
 
 	response = None
 	for attempt in range(1, MAX_UPLOAD_REPAIR_ATTEMPTS + 1):
-		tag_ids, correspondent_id, document_type_id, custom_field_values = _resolve_upload_metadata(
-			file_name, file_doc, settings
+		_tag_ids, correspondent_id, document_type_id, custom_field_values = _resolve_upload_metadata(
+			file_name, file_doc, settings, with_tags=False
 		)
 
-		data = {"tags": tag_ids, "correspondent": correspondent_id}
+		data = {"correspondent": correspondent_id}
 		if document_type_id:
 			data["document_type"] = document_type_id
 		# Unlike post_document/, PATCH takes JSON and custom_fields as a list of
@@ -1496,16 +1630,8 @@ def _patch_document_metadata(file_doc, document_id, settings, source, previous_d
 		_log("Info", title=f"Response: HTTP {response.status_code}", details=response.text)
 
 		if response.status_code == 400 and attempt < MAX_UPLOAD_REPAIR_ATTEMPTS:
+			# No tags in the PATCH: the tag reconciliation repairs its own stale IDs.
 			repaired = False
-
-			invalid_tag_id = _find_invalid_tag_id(response)
-			if invalid_tag_id and repair_stale_tag_id(file_name, invalid_tag_id, settings):
-				repaired = True
-				_log(
-					"Info",
-					title="Stale Paperless tag ID repaired - retrying the update",
-					details=f"Paperless NGX tag ID {invalid_tag_id} no longer exists there.",
-				)
 
 			invalid_correspondent_id = _find_invalid_correspondent_id(response)
 			if invalid_correspondent_id and repair_stale_correspondent_id(
@@ -1547,16 +1673,17 @@ def _patch_document_metadata(file_doc, document_id, settings, source, previous_d
 		_log("Error", title="Aborted", details="Aborted because of the previous message.")
 		return RETRY
 
-	_touch_mappings_last_synced(tag_ids, correspondent_id, custom_field_values)
+	_touch_mappings_last_synced((), correspondent_id, custom_field_values)
 	_log("Info", title="Metadata update successful")
 	return OUTCOME_OK
 
 
 def sync_metadata_updates(enforce_limits=True):
-	"""Scheduled task: transfers tag/correspondent/custom field changes for files
-	that are already "synced" and have svan_paperless_needs_update = 1 to Paperless
-	NGX via PATCH (see change_watch.py for setting the flag and
-	push_metadata_update() for the actual PATCH call).
+	"""Scheduled task: transfers correspondent/custom field changes for files that
+	are already "synced" and have svan_paperless_needs_update = 1 to Paperless NGX
+	via PATCH (see change_watch.py for setting the flag and push_metadata_update()
+	for the actual PATCH call), then reconciles the tags of each business document
+	once (business_tags.py).
 
 	Deliberately structured like sync_pending_files(): its own runtime limit
 	(max_runtime_seconds), a commit after every file instead of one overarching
@@ -1581,14 +1708,16 @@ def sync_metadata_updates(enforce_limits=True):
 			# A DocType removed from the whitelist keeps its flags until it is added again.
 			"attached_to_doctype": whitelisted_filter(settings),
 		},
-		fields=["name", "svan_paperless_document_id"],
+		fields=["name", "svan_paperless_document_id", "attached_to_doctype", "attached_to_name"],
 		order_by="modified asc",
 	)
 
 	max_runtime_seconds = settings.max_runtime_seconds or 240
 	pushed_document_ids = set()
+	reconciled = set()
 
-	for file_name, document_id in ((f.name, f.svan_paperless_document_id) for f in files):
+	for file_row in files:
+		file_name, document_id = file_row.name, file_row.svan_paperless_document_id
 		if document_id in pushed_document_ids:
 			# Versions of one document share the business document and thus its metadata.
 			frappe.db.set_value("File", file_name, "svan_paperless_needs_update", 0, update_modified=False)
@@ -1620,6 +1749,11 @@ def sync_metadata_updates(enforce_limits=True):
 			)
 
 		frappe.db.commit()
+		# Tags are not part of the PATCH: the reconciliation hands ERPNext's changes to all documents.
+		business_record = (file_row.attached_to_doctype, file_row.attached_to_name)
+		if business_record not in reconciled:
+			reconciled.add(business_record)
+			reconcile_logged(*business_record, settings, file_name)
 
 
 def reconcile_metadata_changes(enforce_limits=True):
@@ -1632,9 +1766,9 @@ def reconcile_metadata_changes(enforce_limits=True):
 	a tag or custom field, nor for a plain rename of a correspondent (in each case
 	without a document itself being changed) - the only configurable workflow
 	trigger is "Document Updated" (see webhook_sync.py).
-	webhook_sync._apply_tags()/tag_sync.ensure_frappe_tag_for_paperless_id() do
-	detect the tag case reliably, but only incidentally, if a document carrying the
-	affected tag happens to be saved again in Paperless NGX LATER - for a
+	The tag reconciliation (business_tags.py) does notice a deleted tag, but only
+	for business documents whose documents it happens to check (webhook,
+	comparison), and never a renamed one, as it works with IDs - for a
 	correspondent rename and for a globally deleted/renamed custom field there is
 	(unlike for relinking a party link, which necessarily involves a document
 	change) no reactive path through the webhook at all, so this scheduled job is
@@ -1931,8 +2065,9 @@ def _remove_tag_from_affected_documents(mapping, settings):
 	DocType was removed from the whitelist in the meantime - the business document
 	still remains linked to a real Paperless NGX document.
 
-	Isolated in an individual try/except (analogous to webhook_sync._apply_tags()) so
-	that a failure on one document does not block the others.
+	Isolated in an individual try/except (analogous to
+	business_tags.Reconciliation._change_tag()) so that a failure on one document
+	does not block the others.
 	frappe.flags.svan_paperless_applying_webhook_update is set while doing so, so
 	that change_watch.py ignores the hooks triggered by it - the tag already deleted
 	in Paperless NGX would otherwise have to be reported there again unnecessarily
@@ -1943,6 +2078,7 @@ def _remove_tag_from_affected_documents(mapping, settings):
 	is automatically linked to this row again through it, see
 	tag_sync.ensure_frappe_tag_for_paperless_id().
 	"""
+	forget_tag(mapping.paperless_tag_id)
 	tagged = frappe.get_all(
 		"Tag Link", filters={"tag": mapping.frappe_tag}, fields=["document_type", "document_name"]
 	)
@@ -2392,12 +2528,29 @@ def finalize_sync(file_doc, settings, delete_physical_file=None):
 	(validate_file_path/-url/-on_disk) therefore skips remote files automatically,
 	and no special handling is needed.
 
+	Without document and version ID nothing is done: no deletion, no status change.
+
 	Like save_uuid(), it tries up to MAX_SAVE_ATTEMPTS times to reload and save the
 	File document. If all attempts fail, "broken" is forced through db_set/set_value
 	finally: with the deletion option enabled the physical file is already gone at
 	that point, so another automatic attempt in the next scheduled run would have no
 	local file content to work with.
 	"""
+	if not (file_doc.svan_paperless_document_id and file_doc.svan_paperless_version_id):
+		# Nothing confirms the content is in Paperless NGX: it must stay.
+		log_sync_event(
+			file_doc.name,
+			settings,
+			"Error",
+			"finalize_sync",
+			title="No Paperless NGX document or version ID - not completed, content kept",
+			details=(
+				f"Document ID: {file_doc.svan_paperless_document_id or '-'}\n"
+				f"Version ID: {file_doc.svan_paperless_version_id or '-'}"
+			),
+		)
+		return
+
 	if delete_physical_file is None:
 		delete_physical_file = bool(settings.delete_physical_file)
 
@@ -2459,19 +2612,15 @@ def _delete_content_on_disk(file_doc):
 	file_doc.delete_file_data_content(only_thumbnail=bool(shared))
 
 
-def _document_still_exists(file_name, document_id, settings, version_id=None):
-	"""Check through the service token whether a Paperless NGX document still
-	exists - called from process_syncing_file() immediately before finalize_sync()
-	to detect a race between a successful upload task and a deletion in Paperless
-	NGX in the meantime: the task status stays "success" with the original document
-	ID even after the document has been deleted (Paperless NGX does not clean that
-	up afterwards), so the file would otherwise wrongly be marked as "synced".
+def _document_state(file_name, document_id, settings, version_id=None):
+	"""Whether the document and the file's version still exist in Paperless NGX, checked
+	through the service token right before finalize_sync(), which may delete the content:
+	the task status stays "success" with the original document ID even after the
+	document has been deleted (Paperless NGX does not clean that up afterwards).
 
-	Unlike its namesake in paperless_delete.py (where a failure protects a deletion
-	and is therefore fail-closed through frappe.throw()), this is deliberately NOT
-	fail-closed: a network error/an unexpected response counts as "exists" and the
-	file is synced as before - an actual 404 later is detected by
-	push_metadata_update()/preview.stream() anyway and marked as "broken" then.
+	OUTCOME_OK only on HTTP 200 (with the version listed), OUTCOME_GONE on a 404 or a
+	missing version, RETRY on anything else (no answer, timeout, another status,
+	invalid JSON): fail-closed, the file stays "syncing" and the next run asks again.
 	"""
 	token = settings.get_password("api_token", raise_exception=False)
 	url = settings.api_url.rstrip("/") + f"/documents/{document_id}/"
@@ -2484,24 +2633,31 @@ def _document_still_exists(file_name, document_id, settings, version_id=None):
 			verify=True,
 		)
 	except Exception:
-		log_sync_event(
-			file_name,
-			settings,
-			"Warn",
-			"process_syncing_file",
-			title="Error during the existence check in Paperless NGX - assumed to exist",
-			details=frappe.get_traceback(),
-		)
-		return True
+		return _document_state_unclear(file_name, settings, "no answer", frappe.get_traceback())
 
 	if response.status_code == 404:
-		return False
-	if not version_id or str(version_id) == str(document_id) or response.status_code != 200:
-		return True
+		return OUTCOME_GONE
+	if response.status_code != 200:
+		return _document_state_unclear(file_name, settings, f"HTTP {response.status_code}", response.text)
+	if not version_id or str(version_id) == str(document_id):
+		return OUTCOME_OK
 	try:
-		return any(str(v.get("id")) == str(version_id) for v in response.json().get("versions") or [])
+		versions = response.json().get("versions") or []
 	except Exception:
-		return True
+		return _document_state_unclear(file_name, settings, "invalid JSON", frappe.get_traceback())
+	return OUTCOME_OK if any(str(v.get("id")) == str(version_id) for v in versions) else OUTCOME_GONE
+
+
+def _document_state_unclear(file_name, settings, reason, details):
+	log_sync_event(
+		file_name,
+		settings,
+		"Warn",
+		"process_syncing_file",
+		title=f"Existence check in Paperless NGX failed ({reason}) - checked again on the next run",
+		details=details,
+	)
+	return RETRY
 
 
 def process_syncing_file(file_name, settings):
@@ -2517,9 +2673,10 @@ def process_syncing_file(file_name, settings):
 	adopted the document in between (see _adopt_existing_document()), so this file
 	is uploaded again as a document of its own.
 
-	In both cases it additionally checks through _document_still_exists()
-	immediately before finalize_sync() whether the document still exists in
-	Paperless NGX - on a 404 the file is uploaded again instead of marked "synced".
+	In both cases it additionally checks through _document_state() immediately
+	before finalize_sync() whether the document still exists in Paperless NGX - on a
+	404 the file is uploaded again instead of marked "synced", without an answer it
+	stays "syncing" until the next run.
 	"""
 	file_doc = frappe.get_doc("File", file_name)
 
@@ -2528,7 +2685,10 @@ def process_syncing_file(file_name, settings):
 			return
 
 	document_id = file_doc.svan_paperless_document_id
-	if not _document_still_exists(file_name, document_id, settings, file_doc.svan_paperless_version_id):
+	state = _document_state(file_name, document_id, settings, file_doc.svan_paperless_version_id)
+	if state == RETRY:
+		return
+	if state == OUTCOME_GONE:
 		_queue_for_new_upload(file_doc)
 		log_sync_event(
 			file_name,
@@ -2544,15 +2704,24 @@ def process_syncing_file(file_name, settings):
 	finalize_sync(file_doc, settings)
 	if changed_in_paperless:
 		apply_paperless_names(changed_in_paperless, settings, "process_syncing_file")
+	# The file is complete; after a conflict the reconciliation rolls back only its own work.
+	frappe.db.commit()
+	# The new document brings its own tags, e.g. those Paperless NGX gave it while consuming.
+	reconcile_logged(file_doc.attached_to_doctype, file_doc.attached_to_name, settings, file_name)
 
 
 def _store_task_result(file_doc, settings):
 	"""Store what the upload task created: a new document (document and version ID
 	are the same) or, for a version upload, the version of the document stored at
 	upload time. Files from before versioning may have the document ID already and
-	get the same ID as version. Returns False while there is nothing to finalize yet.
+	get the same ID as version. Returns False while there is nothing to finalize yet,
+	also for a reservation whose upload is still running (neither UUID nor document ID).
 	"""
 	if not file_doc.svan_paperless_uuid:
+		if not file_doc.svan_paperless_document_id:
+			# query_uuid() reserved it and waits for Paperless NGX; it saves the UUID or
+			# releases the file itself.
+			return False
 		# Adopted by checksum before the version ID existed.
 		file_doc.db_set(
 			"svan_paperless_version_id", file_doc.svan_paperless_document_id, update_modified=False

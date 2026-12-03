@@ -3,11 +3,13 @@
 
 import frappe
 
+from svan_paperless_bridge.business_tags import reconcile_after_commit
 from svan_paperless_bridge.paperless_delete import handle_file_on_trash
-from svan_paperless_bridge.paperless_sync import attempt_immediate_sync
+from svan_paperless_bridge.paperless_sync import wants_immediate_sync
 from svan_paperless_bridge.preview import is_preview_url
 
 DEFAULT_SOURCE = "erpnext"
+IMMEDIATE_SYNC_JOB = "svan_paperless_bridge.paperless_sync.attempt_immediate_sync"
 
 
 def set_default_source(doc, method=None):
@@ -48,19 +50,22 @@ def flag_name_change(doc, method=None):
 
 
 def sync_immediately(doc, method=None):
-	"""Trigger an optimistic first attempt with a shortened timeout right after
-	a file was created (see paperless_sync.attempt_immediate_sync()), instead of
-	waiting for the next scheduled run (every 5 minutes). If the attempt fails,
-	the file stays "pending" and is picked up by the scheduled job as usual -
-	creating the file is never prevented by this, and it is never marked as
-	"broken".
+	"""Queue an optimistic first attempt for right after the insert is committed (see
+	paperless_sync.attempt_immediate_sync()), instead of waiting for the next
+	scheduled run (every 5 minutes). The request never waits for Paperless NGX, and
+	a rolled back insert queues nothing (no document without a file).
 
 	Skipped for a file that already has its document, i.e. one imported from
 	Paperless NGX (see paperless_import.py).
 	"""
 	if doc.get("svan_paperless_document_id"):
 		return
-	attempt_immediate_sync(doc.name)
+	if wants_immediate_sync(doc, frappe.get_cached_doc("SVAN Paperless Settings")):
+		queue_immediate_sync(doc.name)
+
+
+def queue_immediate_sync(file_name):
+	frappe.enqueue(IMMEDIATE_SYNC_JOB, queue="short", enqueue_after_commit=True, file_name=file_name)
 
 
 def delete_from_paperless(doc, method=None):
@@ -68,6 +73,11 @@ def delete_from_paperless(doc, method=None):
 	record itself is deleted - see paperless_delete.handle_file_on_trash().
 	Raises (and thereby prevents the entire deletion in ERPNext) if the deleting
 	user is not allowed to do so according to Paperless NGX, or if Paperless NGX
-	was unreachable.
+	was unreachable. The tags of the business document are reconciled once the
+	deletion is committed (business_tags.py): the document's tags leave it.
 	"""
+	was_synced = doc.svan_paperless_sync_status == "synced" and doc.svan_paperless_document_id
 	handle_file_on_trash(doc)
+	# After the handler: it may commit itself, which would run the reconciliation too early.
+	if was_synced and doc.attached_to_doctype and doc.attached_to_name:
+		reconcile_after_commit(doc.attached_to_doctype, doc.attached_to_name)

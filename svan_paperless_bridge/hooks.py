@@ -39,9 +39,12 @@ add_to_apps_screen = [
 app_include_css = "svan_paperless_marker.bundle.css"
 app_include_js = [
 	"/assets/svan_paperless_bridge/js/paperless_original_delete.js",
+	"/assets/svan_paperless_bridge/js/attachment_removal.js",
 	"/assets/svan_paperless_bridge/js/reference_change_confirm.js",
 	"/assets/svan_paperless_bridge/js/svan_marker_tooltip.js",
 ]
+
+extend_bootinfo = "svan_paperless_bridge.attachment_removal.extend_bootinfo"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/svan_paperless_bridge/css/svan_paperless_bridge.css"
@@ -162,7 +165,10 @@ after_app_uninstall = "svan_paperless_bridge.navigation.after_app_uninstall"
 
 doc_events = {
 	"File": {
-		"before_insert": "svan_paperless_bridge.file_events.set_default_source",
+		"before_insert": [
+			"svan_paperless_bridge.file_events.set_default_source",
+			"svan_paperless_bridge.file_content.check_email_attachment",
+		],
 		"validate": [
 			"svan_paperless_bridge.file_events.keep_content_hash",
 			"svan_paperless_bridge.file_events.flag_name_change",
@@ -218,9 +224,8 @@ scheduler_events = {
 # ------------------------------
 #
 # Specify custom mixins to extend the standard doctype controller.
-# extend_doctype_class = {
-# 	"Task": "svan_paperless_bridge.custom.task.CustomTaskMixin"
-# }
+# Offloaded files: get_content() reads from Paperless NGX (ZIP export, email attachments).
+extend_doctype_class = {"File": "svan_paperless_bridge.file_content.PaperlessFile"}
 
 # Overriding Methods
 # ------------------------------
@@ -229,6 +234,10 @@ scheduler_events = {
 # doc_events["Tag Link"]["on_trash"] never fires.
 override_whitelisted_methods = {
 	"frappe.desk.doctype.tag.tag.remove_tag": "svan_paperless_bridge.change_watch.remove_tag_override",
+	# Shows why an offloaded file could not be exported (see file_content.zip_files).
+	"frappe.core.api.file.zip_files": "svan_paperless_bridge.file_content.zip_files",
+	# Deleting files from the File list waits for the sync jobs (see file_list_delete).
+	"frappe.desk.reportview.delete_items": "svan_paperless_bridge.file_list_delete.delete_items",
 }
 #
 # each overriding function accepts a `data` argument;

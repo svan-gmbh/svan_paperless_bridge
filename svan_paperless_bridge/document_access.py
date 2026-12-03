@@ -6,6 +6,10 @@ import requests
 from frappe.utils.password import remove_encrypted_password, set_encrypted_password
 
 
+class PaperlessNoAnswerError(Exception):
+	"""The permission check got no answer: request error, timeout or HTTP 5xx."""
+
+
 @frappe.whitelist()
 def set_my_paperless_api_token(token=None):
 	"""Set (token given) or clear (token empty/None) the personal Paperless NGX
@@ -65,13 +69,28 @@ def has_paperless_document_access(file_doc, settings):
 	   the test instance) counts as "no access". The JSON body is deliberately
 	   not evaluated - the status code alone answers the question completely.
 
-	Fail-CLOSED on a request error/timeout during this check (exception ->
-	False): this is a SECURITY function - when in doubt, access is denied rather
-	than granted. It costs no additional availability compared to the status quo
-	either: if Paperless NGX is unreachable, the actual content fetch in
-	preview.stream() fails immediately afterwards anyway (the try/except around
-	requests.get with the service token there) - the user would get no preview in
-	either case, only with a more precise error message here.
+	Fail-CLOSED on a request error/timeout or HTTP 5xx during this check (no
+	answer -> False; check_paperless_document_access() raises instead): this is
+	a SECURITY function - when in doubt, access is denied rather than granted.
+	It costs no additional availability compared to the status quo either: if
+	Paperless NGX is unreachable, the actual content fetch in preview.stream()
+	fails immediately afterwards anyway (the try/except around requests.get with
+	the service token there) - the user would get no preview in either case, only
+	with a more precise error message here.
+	"""
+	try:
+		return check_paperless_document_access(file_doc, settings)
+	except PaperlessNoAnswerError:
+		frappe.log_error(
+			title="Paperless NGX permission check: request failed",
+			message=frappe.get_traceback(),
+		)
+		return False
+
+
+def check_paperless_document_access(file_doc, settings):
+	"""has_paperless_document_access() without the fail-closed fallback: no answer
+	raises PaperlessNoAnswerError, so a caller can tell "unreachable" from "denied".
 	"""
 	if not settings.enforce_document_permissions:
 		return True
@@ -92,11 +111,9 @@ def has_paperless_document_access(file_doc, settings):
 			timeout=settings.api_call_timeout or 30,
 			verify=True,
 		)
-	except Exception:
-		frappe.log_error(
-			title="Paperless NGX permission check: request failed",
-			message=frappe.get_traceback(),
-		)
-		return False
+	except requests.RequestException as error:
+		raise PaperlessNoAnswerError(str(error)) from error
 
+	if response.status_code >= 500:
+		raise PaperlessNoAnswerError(f"HTTP {response.status_code}")
 	return response.status_code == 200

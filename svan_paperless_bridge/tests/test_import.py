@@ -9,6 +9,7 @@ from frappe.core.doctype.file.utils import get_content_hash
 from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 from PIL import Image, ImageDraw
 
+from svan_paperless_bridge import business_tags
 from svan_paperless_bridge.paperless_import import import_from_paperless, reset_import_queue
 from svan_paperless_bridge.paperless_sync import sync_metadata_updates
 from svan_paperless_bridge.preview import stream
@@ -39,6 +40,29 @@ class TestImport(ReferenceTestCase):
 		self.assertEqual(file_doc.svan_paperless_version_id, str(document_id))
 		self.assertEqual(file_doc.get_content(encodings=()), content)
 		self.assertEqual(self.queue_status(document_id), "imported")
+
+	def test_imported_document_keeps_its_tags_and_the_other_documents_theirs(self):
+		tag_a, tag_b, tag_y = (self.tag_id(self.name(label)) for label in ("A", "B", "Y"))
+		documents = []
+		for label, tag_id in (("a", tag_a), ("b", tag_b)):
+			documents.append(
+				int(self.synced_file(self.invoice, file_name=f"{label}.pdf").svan_paperless_document_id)
+			)
+			self.paperless.patch_document(documents[-1], tags=[tag_id])
+			self.webhook(documents[-1])
+		baseline = frappe.db.get_value(
+			"File", {"svan_paperless_document_id": str(documents[0])}, business_tags.BASELINE_FIELD
+		)
+		document_id = self.paperless_document(self.invoice.name, tags=[tag_y])
+
+		import_from_paperless(enforce_limits=False)
+		self.assertEqual(self.imported_file(document_id).get(business_tags.BASELINE_FIELD), baseline)
+		self.run_after_commit_reconciliations()
+
+		self.assertEqual(self.document_tags(documents[0]), {tag_a})
+		self.assertEqual(self.document_tags(documents[1]), {tag_b})
+		self.assertEqual(self.document_tags(document_id), {tag_y})
+		self.assertEqual(set(self.tags_of(self.invoice)), {self.name("A"), self.name("B"), self.name("Y")})
 
 	def test_import_sets_the_party_as_correspondent(self):
 		party = self.make_party("ACME Ltd")
@@ -131,6 +155,7 @@ class TestImport(ReferenceTestCase):
 		with_tags = self.paperless_document(self.invoice.name, tags=[import_tag_id, self.tag_id(other_tag)])
 
 		import_from_paperless(enforce_limits=False)
+		self.run_after_commit_reconciliations()
 		sync_metadata_updates(enforce_limits=False)
 
 		self.assertFalse(frappe.db.exists(IMPORT_DOCTYPE, str(without_tag)))

@@ -1,8 +1,11 @@
 # Copyright (c) 2026, SVAN GmbH
 # License: gpl-3.0
 
+from unittest.mock import patch
+
 import frappe
 
+from svan_paperless_bridge import business_tags
 from svan_paperless_bridge.document_type_sync import get_paperless_document_type_id_for_document
 from svan_paperless_bridge.paperless_import import import_from_paperless
 from svan_paperless_bridge.paperless_sync import sync_metadata_updates
@@ -21,6 +24,9 @@ class TestRelink(ReferenceTestCase):
 		self.other = self.make_invoice()
 
 	def test_new_reference_moves_the_file_with_the_metadata_of_its_new_business_document(self):
+		"""Correspondent and custom fields of the target; the document keeps its tags and, as the
+		target had no document, gets all of the target's.
+		"""
 		self.invoice.update({"party": self.make_party("Old Party").name}).save()
 		self.invoice.add_tag(self.name("Old Tag"))
 		self.other.update({"party": self.make_party("New Party").name}).save()
@@ -36,13 +42,58 @@ class TestRelink(ReferenceTestCase):
 		self.assertEqual(
 			self.entity_name("correspondents", document["correspondent"]), self.name("New Party")
 		)
-		self.assertEqual([self.entity_name("tags", t) for t in document["tags"]], [self.name("New Tag")])
+		self.assertEqual(
+			{self.entity_name("tags", t) for t in self.document_tags(document_id)},
+			{self.name("New Tag"), self.name("Old Tag")},
+		)
 		self.assertIn({"field": self.field_id(), "value": self.other.name}, custom_field_values(document))
-		self.assertEqual(self.tags_of(self.other), [self.name("New Tag")])
+		self.assertEqual(set(self.tags_of(self.other)), {self.name("New Tag"), self.name("Old Tag")})
+		# Its last document left: the invoice keeps its tags.
 		self.assertEqual(self.tags_of(self.invoice), [self.name("Old Tag")])
 		self.assertTrue(self._comment(self.invoice, "Attachment Removed"))
 		self.assertTrue(self._comment(self.other, "Attachment"))
 		self.assertTrue(self._logged(file_doc, "File moved to another business document"))
+
+	def test_moved_document_keeps_its_tags_and_the_target_documents_theirs(self):
+		tag_a, tag_b, tag_x = (self.tag_id(self.name(label)) for label in ("A", "B", "X"))
+		doc_a, doc_b = (
+			self._tagged_document(self.other, label, tag) for label, tag in (("a", tag_a), ("b", tag_b))
+		)
+		doc_x = self._tagged_document(self.invoice, "x", tag_x)
+		target_baseline = frappe.db.get_value(
+			"File", {"svan_paperless_document_id": str(doc_a)}, business_tags.BASELINE_FIELD
+		)
+
+		self.set_paperless_reference(doc_x, self.other.name)
+		with patch("svan_paperless_bridge.document_relink.reconcile_logged"):
+			self.webhook(doc_x)
+		moved = self.files_of(doc_x)[0]
+		self.assertEqual(moved.attached_to_name, self.other.name)
+		self.assertEqual(
+			frappe.db.get_value("File", moved.name, business_tags.BASELINE_FIELD), target_baseline
+		)
+		business_tags.reconcile(INVOICE_DOCTYPE, self.other.name, self.settings)
+		business_tags.reconcile(INVOICE_DOCTYPE, self.invoice.name, self.settings)
+
+		self.assertEqual(self.document_tags(doc_a), {tag_a})
+		self.assertEqual(self.document_tags(doc_b), {tag_b})
+		self.assertEqual(self.document_tags(doc_x), {tag_x})
+		self.assertEqual(set(self.tags_of(self.other)), {self.name("A"), self.name("B"), self.name("X")})
+		# Its last document left: the invoice keeps its tags.
+		self.assertEqual(self.tags_of(self.invoice), [self.name("X")])
+
+	def test_detached_document_takes_its_tags_and_keeps_them_in_paperless(self):
+		tag_a, tag_b = (self.tag_id(self.name(label)) for label in ("A", "B"))
+		self._tagged_document(self.invoice, "a", tag_a)
+		doc_b = self._tagged_document(self.invoice, "b", tag_b)
+
+		self.set_paperless_reference(doc_b, "no such invoice")
+		self.webhook(doc_b)
+		self.run_after_commit_reconciliations()
+
+		self.assertEqual(self.files_of(doc_b), [])
+		self.assertEqual(self.tags_of(self.invoice), [self.name("A")])
+		self.assertEqual(self.document_tags(doc_b), {tag_b})
 
 	def test_move_to_another_doctype_leaves_no_values_of_the_previous_one(self):
 		self.whitelist_party()
@@ -301,6 +352,13 @@ class TestRelink(ReferenceTestCase):
 
 	def _document_type_id(self, doctype):
 		return get_paperless_document_type_id_for_document(None, doctype, self.settings)
+
+	def _tagged_document(self, invoice, label, tag_id):
+		"""A synced document of invoice carrying tag_id, reconciled."""
+		document_id = int(self.synced_file(invoice, file_name=f"{label}.pdf").svan_paperless_document_id)
+		self.paperless.patch_document(document_id, tags=[tag_id])
+		self.webhook(document_id)
+		return document_id
 
 	def _comment(self, doc, comment_type):
 		return frappe.get_all(

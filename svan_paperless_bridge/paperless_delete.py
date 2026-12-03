@@ -10,6 +10,7 @@ from frappe import _
 from svan_paperless_bridge.archive import archive_file
 from svan_paperless_bridge.file_versions import is_version_file, own_version_id
 from svan_paperless_bridge.name_sync import lock_files
+from svan_paperless_bridge.original_question import other_files_of_document, question, versions_only
 from svan_paperless_bridge.preview import is_preview_url
 from svan_paperless_bridge.utils.maintenance import restore_physical_file_from_paperless
 from svan_paperless_bridge.utils.sync_log import log_sync_event, log_sync_event_after_rollback
@@ -139,45 +140,33 @@ def handle_file_on_trash(file_doc):
 	if not document_id:
 		return
 
-	sharing_files = frappe.get_all(
-		"File",
-		filters={
-			"svan_paperless_document_id": document_id,
-			"name": ["!=", file_doc.name],
-			"svan_paperless_sync_status": ["!=", DELETED_STATUS],
-		},
-		fields=["svan_paperless_document_id", "svan_paperless_version_id"],
-	)
+	sharing_files = other_files_of_document(file_doc)
+	sharing_versions = versions_only(sharing_files)
 	keeps_original = bool(sharing_files) and not is_version_file(file_doc)
-	if keeps_original and not any(is_version_file(f) for f in sharing_files):
+	if keeps_original and not sharing_versions:
 		# Files synced before the 1:1 rule share a document - it stays for the others.
+		_hand_over_document(file_doc, sharing_files)
 		return
 
 	if settings.archive_deleted_files:
 		_archive(file_doc, settings, whole_document=not sharing_files)
+		_hand_over_document(file_doc, sharing_files)
 		return
 
 	use_user_token = settings.enforce_document_permissions and not _is_privileged_deletion_context()
 
 	if keeps_original:
-		# Permission first, then the question - the user may not be allowed to delete at all.
-		if use_user_token:
-			_delete_via_user_token(
-				file_doc, f"/documents/{document_id}/versions/{document_id}/", ACTION_CHECK_ONLY, settings
-			)
+		check_original_permission(file_doc, settings)
 		if frappe.flags.get(KEEP_ORIGINAL_FLAG) != file_doc.name:
 			frappe.local.response[KEEP_ORIGINAL_FLAG] = file_doc.name
 			frappe.throw(
-				_(
-					"Paperless NGX cannot delete the original version of '{0}' on its own while other "
-					"versions of it are attached here. Delete only the file in ERPNext? The original stays "
-					"in Paperless NGX."
-				).format(file_doc.file_name),
+				question(file_doc, sharing_versions),
 				PaperlessOriginalHasVersionsError,
 				title=_("Original Has Other Versions"),
 			)
 		# Unmarked, the version import would bring it back.
 		_archive(file_doc, settings, whole_document=False)
+		_hand_over_document(file_doc, sharing_files)
 		return
 
 	if is_preview_url(file_doc.file_url):
@@ -205,7 +194,21 @@ def handle_file_on_trash(file_doc):
 		},
 		update_modified=False,
 	)
+	_hand_over_document(file_doc, sharing_files)
 	frappe.db.commit()
+
+
+def _hand_over_document(file_doc, remaining):
+	"""The document stays, but only for files on other business documents. Its reference may
+	still name the one file_doc leaves; the relink would then move them there. Flagged, the relink
+	skips them, and the metadata push hands the document their business document.
+	"""
+	here = (file_doc.attached_to_doctype, file_doc.attached_to_name)
+	elsewhere = [f.name for f in remaining if (f.attached_to_doctype, f.attached_to_name) != here]
+	if elsewhere and len(elsewhere) == len(remaining):
+		frappe.db.set_value(
+			"File", {"name": ["in", elsewhere]}, "svan_paperless_needs_update", 1, update_modified=False
+		)
 
 
 def _archive(file_doc, settings, whole_document):
@@ -370,6 +373,17 @@ def delete_keeping_paperless_original(file_name):
 		frappe.delete_doc("File", file_name)
 	finally:
 		frappe.flags.pop(KEEP_ORIGINAL_FLAG, None)
+
+
+def check_original_permission(file_doc, settings):
+	"""Permission first, then the question - the user may not be allowed to delete at all.
+	Deleting the root version alone always fails, so it probes without destroying anything.
+	"""
+	if settings.enforce_document_permissions and not _is_privileged_deletion_context():
+		document_id = file_doc.svan_paperless_document_id
+		_delete_via_user_token(
+			file_doc, f"/documents/{document_id}/versions/{document_id}/", ACTION_CHECK_ONLY, settings
+		)
 
 
 def _is_privileged_deletion_context():

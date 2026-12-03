@@ -6,8 +6,6 @@
 // hook for own sidebar sections, so the markup is added to the existing sidebar -
 // if its structure changes, nothing is shown.
 
-// Same file as the app_logo_url hook.
-const SVAN_LOGO_URL = "/assets/svan_paperless_bridge/images/svan-logo-icon.svg";
 const DUPLICATES_PAGE_LENGTH = 10;
 
 frappe.ui.form.on("File", {
@@ -52,8 +50,7 @@ function show_duplicates_section(frm, duplicates) {
 			<div class="duplicates-actions">
 				<span class="form-sidebar-items">
 					<span>
-						<span class="pill-label ellipsis form-sidebar-label">
-							<img src="${SVAN_LOGO_URL}" class="icon icon-sm" alt="" />
+						<span class="pill-label ellipsis form-sidebar-label" data-svan-app="svan_paperless_bridge">
 							${__("Duplicates")}
 						</span>
 					</span>
